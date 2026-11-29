@@ -2951,6 +2951,28 @@
       });
     }
 
+    // PAYWALL: photo upload is allowed, but no analysis is shown before payment
+    function showWatchPhotoLock(count) {
+      const prompt = document.getElementById('watchScanPrompt');
+      if (prompt) prompt.classList.remove('hidden');
+      let n = document.getElementById('watchLockNotice');
+      if (!n && prompt) {
+        n = document.createElement('div');
+        n.id = 'watchLockNotice';
+        n.className = 'mt-4 p-3 rounded-xl border border-amber-500/40 bg-amber-950/40 text-center text-xs font-mono text-amber-300';
+        prompt.insertAdjacentElement('afterend', n);
+      }
+      if (n) {
+        n.innerText = '🔒 ' + count + ' photo(s) received. Complete checkout to unlock your full analysis.';
+        n.classList.remove('hidden');
+      }
+    }
+
+    function hideWatchPhotoLock() {
+      const n = document.getElementById('watchLockNotice');
+      if (n) n.classList.add('hidden');
+    }
+
     async function handleWatchPhotoUpload(event) {
       let files = Array.from(event.target.files || []).filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
@@ -2963,6 +2985,7 @@
       uploadedWatchPhotos = photos;
       uploadedWatchPhotoDataUrl = photos[0].dataUrl;
 
+      hideWatchPhotoLock();
       document.getElementById('watchScanPrompt').classList.add('hidden');
       document.getElementById('watchScanMatchBanner').classList.add('hidden');
       document.getElementById('watchScanningState').classList.remove('hidden');
@@ -2987,6 +3010,14 @@
       setTimeout(() => {
         clearInterval(interval);
         document.getElementById('watchScanningState').classList.add('hidden');
+
+        // No payment, no analysis: show the checkout wall instead of the result
+        if (!chronoPaymentVerified) {
+          showWatchPhotoLock(photos.length);
+          openCheckoutModal();
+          return;
+        }
+
         const banner = document.getElementById('watchScanMatchBanner');
         banner.classList.remove('hidden');
         document.getElementById('watchMatchedThumb').src = uploadedWatchPhotoDataUrl;
