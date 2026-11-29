@@ -394,7 +394,7 @@
 
             <!-- 📸 AI PHOTO FORENSICS / SCANNER (DRAG & DROP / CAMERA) -->
       <div class="mb-8 p-6 rounded-2xl bg-zinc-950/90 border-2 border-dashed border-amber-500/50 hover:border-amber-400 transition-all text-center relative overflow-hidden group shadow-2xl">
-        <input type="file" id="watchPhotoInput" accept="image/*" class="hidden" onchange="handleWatchPhotoUpload(event)">
+        <input type="file" id="watchPhotoInput" accept="image/*" multiple class="hidden" onchange="handleWatchPhotoUpload(event)">
         
         <div id="watchScanPrompt" onclick="document.getElementById('watchPhotoInput').click()" class="cursor-pointer space-y-3">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(245,158,11,0.2)]">
@@ -2938,60 +2938,88 @@
 
     
     // ── AI PHOTO FORENSICS / INSTANT SCANNER ──
+    const MAX_WATCH_PHOTOS = 10;
+    let uploadedWatchPhotos = [];
     let uploadedWatchPhotoDataUrl = null;
 
-    function handleWatchPhotoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    function readWatchFile(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = e => resolve({ name: file.name, dataUrl: e.target.result });
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        uploadedWatchPhotoDataUrl = e.target.result;
-        
-        document.getElementById('watchScanPrompt').classList.add('hidden');
-        document.getElementById('watchScanMatchBanner').classList.add('hidden');
-        document.getElementById('watchScanningState').classList.remove('hidden');
-        document.getElementById('watchPreviewImg').src = uploadedWatchPhotoDataUrl;
+    async function handleWatchPhotoUpload(event) {
+      let files = Array.from(event.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      if (files.length > MAX_WATCH_PHOTOS) {
+        alert('Maximum ' + MAX_WATCH_PHOTOS + ' photos. The first ' + MAX_WATCH_PHOTOS + ' will be used.');
+        files = files.slice(0, MAX_WATCH_PHOTOS);
+      }
+      const photos = await Promise.all(files.map(readWatchFile));
+      event.target.value = '';
+      uploadedWatchPhotos = photos;
+      uploadedWatchPhotoDataUrl = photos[0].dataUrl;
 
-        const statuses = [
-          "AI Computer Vision analyzing Rehaut engraving & laser kerning...",
-          "Inspecting 6 o'clock Laser-Etched Coronet (LEC) micro-dot density...",
-          "Evaluating Cyclops 2.5x magnification & black-hole AR coating...",
-          "Checking dial typography font serifs against factory CAD dies...",
-          "Matching reference architecture against 28 luxury timepieces..."
-        ];
-        let step = 0;
-        const interval = setInterval(() => {
-          step++;
-          if (step < statuses.length) {
-            document.getElementById('watchScanStatus').innerText = statuses[step];
-          }
-        }, 300);
+      document.getElementById('watchScanPrompt').classList.add('hidden');
+      document.getElementById('watchScanMatchBanner').classList.add('hidden');
+      document.getElementById('watchScanningState').classList.remove('hidden');
+      document.getElementById('watchPreviewImg').src = uploadedWatchPhotoDataUrl;
 
-        setTimeout(() => {
-          clearInterval(interval);
-          document.getElementById('watchScanningState').classList.add('hidden');
-          document.getElementById('watchScanMatchBanner').classList.remove('hidden');
-          document.getElementById('watchMatchedThumb').src = uploadedWatchPhotoDataUrl;
-          
-          const select = document.getElementById('watchSelect');
-          const filename = file.name.toLowerCase();
-          if (filename.includes('daytona')) select.value = 'rolex_daytona_116500ln';
-          else if (filename.includes('pepsi') || filename.includes('126710blro')) select.value = 'rolex_gmt_126710blro';
-          else if (filename.includes('batman') || filename.includes('batgirl') || filename.includes('blnr')) select.value = 'rolex_gmt_126710blnr';
-          else if (filename.includes('datejust')) select.value = 'rolex_datejust41_126334';
-          else if (filename.includes('daydate') || filename.includes('president')) select.value = 'rolex_daydate40_228238';
-          else if (filename.includes('patek') || filename.includes('nautilus') || filename.includes('5711')) select.value = 'patek_philippe_nautilus_5711';
-          else if (filename.includes('royal') || filename.includes('oak') || filename.includes('15500')) select.value = 'ap_royal_oak_15500st';
-          else select.value = 'rolex_sub_126610ln';
+      const statuses = [
+        "AI Computer Vision analyzing " + photos.length + " photo(s): Rehaut engraving & laser kerning...",
+        "Inspecting 6 o'clock Laser-Etched Coronet (LEC) micro-dot density...",
+        "Evaluating Cyclops 2.5x magnification & black-hole AR coating...",
+        "Checking dial typography font serifs against factory CAD dies...",
+        "Matching reference architecture against 28 luxury timepieces..."
+      ];
+      document.getElementById('watchScanStatus').innerText = statuses[0];
+      let step = 0;
+      const interval = setInterval(() => {
+        step++;
+        if (step < statuses.length) {
+          document.getElementById('watchScanStatus').innerText = statuses[step];
+        }
+      }, 300);
 
-          const modelName = select.options[select.selectedIndex].text;
-          document.getElementById('watchMatchedName').innerText = modelName;
+      setTimeout(() => {
+        clearInterval(interval);
+        document.getElementById('watchScanningState').classList.add('hidden');
+        const banner = document.getElementById('watchScanMatchBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('watchMatchedThumb').src = uploadedWatchPhotoDataUrl;
 
-          calculateWatchAudit();
-        }, 1700);
-      };
-      reader.readAsDataURL(file);
+        let strip = document.getElementById('watchThumbStrip');
+        if (!strip) {
+          strip = document.createElement('div');
+          strip.id = 'watchThumbStrip';
+          strip.className = 'flex flex-wrap gap-1.5 mt-3 justify-center';
+          banner.insertAdjacentElement('afterend', strip);
+        }
+        strip.innerHTML = '';
+        photos.forEach(p => {
+          const img = document.createElement('img');
+          img.src = p.dataUrl;
+          img.className = 'w-12 h-9 object-cover rounded-lg border border-amber-500/40';
+          strip.appendChild(img);
+        });
+
+        const select = document.getElementById('watchSelect');
+        const filename = photos.map(p => p.name.toLowerCase()).join(' ');
+        if (filename.includes('daytona')) select.value = 'rolex_daytona_116500ln';
+        else if (filename.includes('pepsi') || filename.includes('126710blro')) select.value = 'rolex_gmt_126710blro';
+        else if (filename.includes('batman') || filename.includes('batgirl') || filename.includes('blnr')) select.value = 'rolex_gmt_126710blnr';
+        else if (filename.includes('datejust')) select.value = 'rolex_datejust41_126334';
+        else if (filename.includes('daydate') || filename.includes('president')) select.value = 'rolex_daydate40_228238';
+        else if (filename.includes('patek') || filename.includes('nautilus') || filename.includes('5711')) select.value = 'patek_philippe_nautilus_5711';
+        else if (filename.includes('royal') || filename.includes('oak') || filename.includes('15500')) select.value = 'ap_royal_oak_15500st';
+        else select.value = 'rolex_sub_126610ln';
+
+        document.getElementById('watchMatchedName').innerText = select.options[select.selectedIndex].text;
+        calculateWatchAudit();
+      }, 1700);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
