@@ -311,7 +311,7 @@
         <div class="text-xs text-zinc-400 mt-1 uppercase font-semibold">Average Flaw Savings Found</div>
       </div>
       <div class="bg-chrono-card border border-chrono-border rounded-2xl p-4 text-center">
-        <div class="text-2xl font-black text-amber-400 font-mono">18+ MODELS</div>
+        <div class="text-2xl font-black text-amber-400 font-mono">28 MODELS</div>
         <div class="text-xs text-zinc-400 mt-1 uppercase font-semibold">Rolex Master Catalog</div>
       </div>
       <div class="bg-chrono-card border border-chrono-border rounded-2xl p-4 text-center">
@@ -996,7 +996,10 @@
       <div class="text-white font-extrabold tracking-wider">CHRONOSPEC AI &bull; HOROLOGICAL ADVISORY ENGINE</div>
       <p>Independent, zero-commission pre-purchase horology intelligence. Not affiliated with Rolex SA, Patek Philippe SA, or Audemars Piguet.</p>
       <div class="flex justify-center gap-4 text-zinc-400 pt-2">
-        <span>Terms of Service</span> &bull; <span>Privacy Policy</span> &bull; <span>14-Day Refund Guarantee</span>
+        <a href="terms.html" class="hover:text-amber-400 underline">Terms of Service</a> &bull;
+        <a href="privacy.html" class="hover:text-amber-400 underline">Privacy Policy</a> &bull;
+        <a href="refund.html" class="hover:text-amber-400 underline">14-Day Refund Guarantee</a> &bull;
+        <a href="mailto:hseenglishdestek@gmail.com" class="hover:text-amber-400 underline">Support</a>
       </div>
     </div>
         <!-- LEGAL COMPLIANCE & NON-AFFILIATION NOTICE -->
@@ -2110,7 +2113,7 @@
       }
       saveChronoPendingOrder({ paymentMethod: 'dodo' });
       const returnUrl = `${window.location.origin}${window.location.pathname}?status=success&paid=true&dodo_paid=true`;
-      const directDodoUrl = `https://test.checkout.dodopayments.com/buy/pdt_0Nsi1qHuRLnD6c4NmHyfK?email=${encodeURIComponent(email)}`;
+      const directDodoUrl = `https://checkout.dodopayments.com/buy/pdt_0Nt8pf7gAIjVRhPBRuTPL?quantity=1&email=${encodeURIComponent(email)}`;
 
       try {
         const res = await fetch(getChronoApiUrl('/api/dodo/initialize'), {
@@ -2312,7 +2315,7 @@
         doc.setTextColor(100, 116, 139);
         doc.setFontSize(6.5);
         doc.setFont('helvetica', 'normal');
-        doc.text("CHRONOSPEC AI · AUTONOMOUS ALGORITHMIC FORENSICS · YAPAY ZEKA VE ARŞİV ARAŞTIRMASIDIR · GERÇEK EKSPERTİZ YERİNE GEÇMEZ", 40, 760);
+        doc.text("CHRONOSPEC AI · AUTONOMOUS ALGORITHMIC FORENSICS · AI- AND ARCHIVE-BASED RESEARCH · NOT A SUBSTITUTE FOR PHYSICAL INSPECTION", 40, 760);
         doc.setFont('courier', 'normal');
         doc.text("PAGE " + pageNum + " OF 10  |  SECURITY HASH: SHA-256-ROLEX-SEC-2026-X89  |  AUDIT REPUTATION INDEX: 4.92 / 5.0", 40, 772);
       }
@@ -2897,43 +2900,70 @@
       doc.save(pdfFilename);
     }
 
-    // Check payment parameters in URL
-    (function() {
+    // Check payment parameters in URL and verify Dodo returns against backend
+    (async function() {
       const p = new URLSearchParams(window.location.search);
-      if (p.get('paid') === 'true' || p.get('status') === 'success' || p.get('unlocked') === 'true' || p.get('dodo_paid') === 'true' || p.get('whop_paid') === 'true' || p.get('payment_id')) {
-        chronoPaymentVerified = true;
-        setTimeout(() => {
-          openCheckoutModal();
-          document.getElementById('downloadPdfSection').classList.remove('hidden');
-          generateChronoDossierPDF();
-          if (!sessionStorage.getItem('CHRONOSPEC_RETURN_DELIVERED')) {
-            sessionStorage.setItem('CHRONOSPEC_RETURN_DELIVERED', 'true');
-            let pending = {};
-            try { pending = JSON.parse(localStorage.getItem(CHRONO_PENDING_ORDER_KEY) || '{}'); } catch {}
-            const paymentId = p.get('payment_id') || p.get('paymentId') || '';
-            const sessionId = p.get('session_id') || pending.sessionId || '';
-            const method = p.get('whop_paid') === 'true' ? 'whop' : (pending.paymentMethod || 'dodo');
-            if (paymentId || sessionId) {
-              deliverChronoPdfByEmail({
-                paymentMethod: method,
-                paymentId,
-                sessionId,
-                customerEmail: pending.email || getChronoCustomerEmail(),
-                statusTargetId: 'chronoEmailStatus'
-              });
-            } else {
-              const st = document.getElementById('chronoEmailStatus');
-              const savedEmail = getChronoCustomerEmail();
-              if (st) {
-                st.classList.remove('hidden');
-                st.innerText = savedEmail
-                  ? `📧 Official PDF Dossier is dispatched automatically to ${savedEmail} and karakoc.i@gmail.com.`
-                  : '📧 Official PDF Dossier is dispatched automatically to your checkout email and karakoc.i@gmail.com.';
-              }
+      const paymentId = p.get('payment_id') || p.get('paymentId') || '';
+      let pending = {};
+      try { pending = JSON.parse(localStorage.getItem(CHRONO_PENDING_ORDER_KEY) || '{}'); } catch {}
+      const sessionId = p.get('session_id') || pending.sessionId || '';
+      const isWhopReturn = p.get('whop_paid') === 'true';
+      const isDodoReturn = Boolean(p.get('dodo_paid') === 'true' || p.get('status') === 'success' || paymentId);
+
+      if (!isWhopReturn && !isDodoReturn) return;
+
+      if (!isWhopReturn) {
+        if (!paymentId && !sessionId) return;
+        try {
+          const vRes = await fetch(getChronoApiUrl('/api/verify-payment'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              productKey: 'chronospec',
+              paymentMethod: 'dodo',
+              paymentId,
+              sessionId
+            })
+          });
+          const vData = await vRes.json().catch(() => ({}));
+          if (!vRes.ok || !vData.verified) {
+            console.warn('ChronoSpec Dodo verification pending or unconfirmed:', vData);
+            return;
+          }
+        } catch (err) {
+          console.warn('ChronoSpec payment verify error:', err);
+          return;
+        }
+      }
+
+      chronoPaymentVerified = true;
+      setTimeout(() => {
+        openCheckoutModal();
+        document.getElementById('downloadPdfSection').classList.remove('hidden');
+        generateChronoDossierPDF();
+        if (!sessionStorage.getItem('CHRONOSPEC_RETURN_DELIVERED')) {
+          sessionStorage.setItem('CHRONOSPEC_RETURN_DELIVERED', 'true');
+          const method = isWhopReturn ? 'whop' : (pending.paymentMethod || 'dodo');
+          if (paymentId || sessionId) {
+            deliverChronoPdfByEmail({
+              paymentMethod: method,
+              paymentId,
+              sessionId,
+              customerEmail: pending.email || getChronoCustomerEmail(),
+              statusTargetId: 'chronoEmailStatus'
+            });
+          } else {
+            const st = document.getElementById('chronoEmailStatus');
+            const savedEmail = getChronoCustomerEmail();
+            if (st) {
+              st.classList.remove('hidden');
+              st.innerText = savedEmail
+                ? `📧 Official PDF Dossier is dispatched automatically to ${savedEmail} and karakoc.i@gmail.com.`
+                : '📧 Official PDF Dossier is dispatched automatically to your checkout email and karakoc.i@gmail.com.';
             }
           }
-        }, 800);
-      }
+        }
+      }, 400);
     })();
 
     

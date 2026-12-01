@@ -2,7 +2,7 @@ const https = require('https');
 const { isAllowedReturnUrl } = require('../../lib/handlers');
 
 const LIVE_API_KEY = process.env.DODO_PAYMENTS_LIVE_KEY || 'REDACTED_ROTATED_SECRET';
-const LIVE_PRODUCT_ID = process.env.DODO_LIVE_PRODUCT_ID || 'pdt_0Nsi1qHuRLnD6c4NmHyfK';
+const LIVE_PRODUCT_ID = process.env.DODO_LIVE_PRODUCT_ID || 'pdt_0Nt8pf7gAIjVRhPBRuTPL';
 
 const TEST_API_KEY = process.env.DODO_PAYMENTS_TEST_KEY || 'REDACTED_ROTATED_SECRET';
 const TEST_PRODUCT_ID = process.env.DODO_TEST_PRODUCT_ID || 'pdt_0Nsi1qHuRLnD6c4NmHyfK';
