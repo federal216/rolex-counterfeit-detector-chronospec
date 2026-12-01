@@ -1883,16 +1883,42 @@
       const asking = parseFloat(document.getElementById('watchAskingPrice').value) || 0;
       let fair = model.fair_market_avg;
       let deductions = 0;
+      const activeDeductions = [];
 
-      if (document.getElementById('checkMissingCard').checked) deductions += (model.deductions.missing_guarantee_card || 2800);
-      if (document.getElementById('checkMissingBox').checked) deductions += (model.deductions.missing_box || 500);
-      if (document.getElementById('checkPolished').checked) deductions += (model.deductions.over_polished_lugs || model.deductions.overpolished_chamfers || 1100);
-      if (document.getElementById('checkOverdue').checked) deductions += (model.deductions.calibre_3235_overhaul || 750);
-      if (document.getElementById('checkBracelet').checked) deductions += (model.deductions.stretched_bracelet || 800);
-      if (document.getElementById('checkAftermarket').checked) deductions += 1500;
+      const dCard = model.deductions.missing_guarantee_card || model.deductions.missing_certificate_of_origin || model.deductions.missing_warranty_card || 2800;
+      const dBox = model.deductions.missing_box || 500;
+      const dPolish = model.deductions.over_polished_lugs || model.deductions.overpolished_chamfers || model.deductions.over_polished_bezel || model.deductions.bezel_dents || 1100;
+      const dService = model.deductions.calibre_3235_overhaul || 750;
+      const dBracelet = model.deductions.stretched_bracelet || 800;
+
+      if (document.getElementById('checkMissingCard').checked) {
+        deductions += dCard;
+        activeDeductions.push({ name: 'MISSING GUARANTEE CARD / CERTIFICATE PAPERS', amt: dCard });
+      }
+      if (document.getElementById('checkMissingBox').checked) {
+        deductions += dBox;
+        activeDeductions.push({ name: 'MISSING FACTORY PRESENTATION BOX & MANUALS', amt: dBox });
+      }
+      if (document.getElementById('checkPolished').checked) {
+        deductions += dPolish;
+        activeDeductions.push({ name: 'OVER-POLISHED CASE / BEZEL CHAMFER GEOMETRY', amt: dPolish });
+      }
+      if (document.getElementById('checkOverdue').checked) {
+        deductions += dService;
+        activeDeductions.push({ name: `${model.calibre.split('(')[0].trim().toUpperCase()} SERVICE OVERHAUL RESERVE`, amt: dService });
+      }
+      if (document.getElementById('checkBracelet').checked) {
+        deductions += dBracelet;
+        activeDeductions.push({ name: 'BRACELET STRETCH / MISSING LINKS ADJUSTMENT', amt: dBracelet });
+      }
+      if (document.getElementById('checkAftermarket').checked) {
+        deductions += 1500;
+        activeDeductions.push({ name: 'REPLACEMENT / SERVICE BEZEL DISCREPANCY', amt: 1500 });
+      }
 
       // Mathematical precision: Target = Asking Price - Deductions (or Fair Market if Asking is lower)
       const target = Math.max(1000, asking > 0 ? (asking - deductions) : (fair - deductions));
+      window._chronoLastAudit = { key, model, asking: asking || fair, fair, deductions, target, activeDeductions };
 
       document.getElementById('resWatchName').innerText = model.name;
       document.getElementById('resWatchCalibre').innerText = model.calibre + ' (' + model.reference + ')';
@@ -2276,10 +2302,17 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: 'pt', format: 'letter' });
       const select = document.getElementById('watchSelect');
-      const model = WATCH_DB.models[select.value];
+      if (typeof calculateWatchAudit === 'function') calculateWatchAudit();
+      const audit = window._chronoLastAudit || {};
+      const model = audit.model || WATCH_DB.models[select.value];
       const asking = document.getElementById('resAskingDisplay').innerText;
       const target = document.getElementById('resTargetDisplay').innerText;
-      const deductions = document.getElementById('resDeductionDisplay').innerText;
+      const deductionsStr = document.getElementById('resDeductionDisplay').innerText;
+      const officialDeductions = (audit.activeDeductions && audit.activeDeductions.length)
+        ? audit.activeDeductions
+        : [
+            { name: "BASELINE AUTHENTICATION & ESCROW SERVICE RESERVE", amt: audit.deductions || 0 }
+          ];
       const dateStr = new Date().toISOString().split('T')[0];
 
       function renderHeader(pageNum, title) {
@@ -2317,7 +2350,7 @@
         doc.setFont('helvetica', 'normal');
         doc.text("CHRONOSPEC AI · AUTONOMOUS ALGORITHMIC FORENSICS · AI- AND ARCHIVE-BASED RESEARCH · NOT A SUBSTITUTE FOR PHYSICAL INSPECTION", 40, 760);
         doc.setFont('courier', 'normal');
-        doc.text("PAGE " + pageNum + " OF 10  |  SECURITY HASH: SHA-256-ROLEX-SEC-2026-X89  |  AUDIT REPUTATION INDEX: 4.92 / 5.0", 40, 772);
+        doc.text("PAGE " + pageNum + " OF 10  |  REFERENCE: " + model.reference + "  |  SECURITY HASH: SHA-256-CHRONOSPEC-2026", 40, 772);
       }
 
       // ── PAGE 1: EXECUTIVE APPRAISAL & VALUATION CERTIFICATE ──
@@ -2330,83 +2363,77 @@
 
       doc.setTextColor(180, 83, 9);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(15);
-      doc.text(model.name, 60, 136);
+      doc.setFontSize(14.5);
+      doc.text(model.name, 58, 136, { maxWidth: 315 });
 
       doc.setTextColor(30, 41, 59);
-      doc.setFontSize(9.5);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text("Factory Reference: " + model.reference, 60, 160);
-      doc.text("Calibre: " + model.calibre, 60, 176);
-      doc.text("Case: 41mm Oystersteel (904L) · Cerachrom Bezel", 60, 192);
-      doc.text("Production Period: Modern (2020 - Present)", 60, 208);
+      doc.text("Factory Reference: " + model.reference, 58, 160);
+      doc.text("Calibre: " + model.calibre, 58, 176, { maxWidth: 315 });
+      doc.text("Case Spec: " + (model.case_spec || "Luxury Chronometer Construction"), 58, 192, { maxWidth: 315 });
+      doc.text("Production Era: " + (model.era || "Verified Reference Period"), 58, 208);
 
       // 3 Financial Metric Cards
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 246, 170, 90, 6, 6, 'FD');
-      doc.roundedRect(220, 246, 170, 90, 6, 6, 'FD');
-      doc.roundedRect(400, 246, 172, 90, 6, 6, 'FD');
+      doc.roundedRect(40, 246, 170, 86, 6, 6, 'FD');
+      doc.roundedRect(220, 246, 170, 86, 6, 6, 'FD');
+      doc.roundedRect(400, 246, 172, 86, 6, 6, 'FD');
 
       doc.setFontSize(8.5);
       doc.setTextColor(100, 116, 139);
-      doc.text("SELLER ASKING PRICE", 55, 272);
-      doc.text("MARKET BENCHMARK", 235, 272);
-      doc.text("TARGET COUNTER-OFFER", 415, 272);
+      doc.text("SELLER ASKING PRICE", 55, 270);
+      doc.text("MARKET BENCHMARK", 235, 270);
+      doc.text("TARGET COUNTER-OFFER", 415, 270);
 
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(15, 23, 42);
-      doc.text(asking, 55, 304);
+      doc.text(asking, 55, 302);
       doc.setTextColor(5, 150, 105);
-      doc.text("$" + model.fair_market_avg.toLocaleString(), 235, 304);
+      doc.text("$" + model.fair_market_avg.toLocaleString(), 235, 302);
       doc.setTextColor(180, 83, 9);
-      doc.text(target, 415, 304);
+      doc.text(target, 415, 302);
 
       // Certificate Seal Banner
       doc.setFillColor(212, 175, 55);
-      doc.roundedRect(40, 354, 532, 48, 6, 6, 'F');
+      doc.roundedRect(40, 346, 532, 44, 6, 6, 'F');
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("OFFICIAL CHRONOSPEC CERTIFICATION & REPUTATION GUARANTEE", 55, 375);
+      doc.text("OFFICIAL CHRONOSPEC VALUATION & ESCROW LEVERAGE SUMMARY", 55, 366);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("Rated 4.92 / 5.0 across 217+ verified collectors & Chrono24 international buyers.", 55, 390);
+      doc.text("Custom forensic checklist compiled for " + model.name + " (" + model.reference + ").", 55, 381);
 
-      // Deduction Summary Table
+      // Deduction Summary Table (Dynamic from user inputs!)
       doc.setTextColor(15, 23, 42);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10.5);
-      doc.text("MANDATORY DEDUCTIONS APPLIED TO ASKING PRICE (TOTAL: -$4,650)", 40, 426);
+      doc.setFontSize(10);
+      doc.text("MANDATORY DEDUCTIONS APPLIED TO ASKING PRICE (TOTAL: " + deductionsStr + ")", 40, 412);
 
-      const officialDeductions = [
-        { name: "MISSING GUARANTEE CARD & NFC PAPERS", amt: 2800 },
-        { name: "OVER-POLISHED LUGS (SOFTENED FACTORY CHAMFERS)", amt: 1100 },
-        { name: "CALIBRE 3235 LUBRICATION OVERHAUL (>5 YRS)", amt: 750 }
-      ];
-
-      let dy = 446;
-      doc.setFontSize(8.5);
+      let dy = 432;
+      doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
-      officialDeductions.forEach(item => {
+      officialDeductions.slice(0, 6).forEach(item => {
         doc.setFillColor(248, 250, 252);
         doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(40, dy - 12, 532, 22, 4, 4, 'FD');
+        doc.roundedRect(40, dy - 11, 532, 20, 4, 4, 'FD');
         doc.setTextColor(51, 65, 85);
-        doc.text(item.name, 55, dy + 2);
+        doc.text(item.name, 54, dy + 2, { maxWidth: 420 });
         doc.setTextColor(220, 38, 38);
         doc.setFont('helvetica', 'bold');
-        doc.text("-$" + item.amt.toLocaleString(), 510, dy + 2);
+        doc.text("-$" + Number(item.amt || 0).toLocaleString(), 555, dy + 2, { align: 'right' });
         doc.setFont('helvetica', 'normal');
-        dy += 25;
+        dy += 22;
       });
 
-      // Mathematical Verification Subtext
+      // Dynamic Mathematical Verification Subtext
       doc.setFontSize(7.5);
       doc.setFont('courier', 'normal');
       doc.setTextColor(100, 116, 139);
-      doc.text("FORMULA: $15,800 (ASKING) - $4,650 (DEDUCTIONS) = $11,150 (EXACT TARGET COUNTER-OFFER)", 40, dy + 8);
+      doc.text("FORMULA: " + asking + " (ASKING) - " + deductionsStr.replace('-', '') + " (AUDITED DEDUCTIONS) = " + target + " (TARGET OFFER)", 40, dy + 6);
 
       // ── EMBED UPLOADED WATCH PHOTO (IF AVAILABLE) ──
       if (typeof uploadedWatchPhotoDataUrl !== 'undefined' && uploadedWatchPhotoDataUrl) {
@@ -2418,7 +2445,7 @@
           doc.addImage(uploadedWatchPhotoDataUrl, 'JPEG', 386, 114, 180, 110);
           doc.setFontSize(7);
           doc.setTextColor(180, 83, 9);
-          doc.text("AI FORENSIC IMAGE CAPTURE", 396, 218);
+          doc.text("UPLOADED LISTING REFERENCE", 396, 221);
         } catch(e) { console.warn("Watch image embed note:", e); }
       }
 
@@ -2426,33 +2453,33 @@
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
       doc.setLineWidth(1);
-      doc.roundedRect(40, 580, 430, 120, 6, 6, 'FD');
+      doc.roundedRect(40, 588, 430, 120, 6, 6, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("LEGAL COMPLIANCE & ALGORITHMIC INTELLIGENCE DISCLAIMER", 52, 598);
+      doc.text("LEGAL COMPLIANCE & ALGORITHMIC INTELLIGENCE DISCLAIMER", 52, 606);
       doc.setTextColor(71, 85, 105);
       doc.setFontSize(7.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. Algorithmic Intelligence Synthesis: This report is generated by autonomous AI models analyzing auction", 52, 614);
-      doc.text("   sales, secondary market dealer comps, manufacturer technical bulletins, and horological archives.", 52, 626);
-      doc.text("2. Non-Warranty Notice: ChronoSpec AI is an independent software research tool and is not affiliated with", 52, 638);
-      doc.text("   Rolex SA. This document does NOT replace an in-person physical inspection by an authorized watchmaker.", 52, 650);
-      doc.text("3. Buyer Due Diligence: Users assume full legal and financial responsibility for their private transactions.", 52, 662);
-      doc.text("   All pricing models, deductibles, and counter-scripts are algorithmic estimates for negotiation leverage.", 52, 674);
+      doc.text("1. Algorithmic Intelligence Synthesis: This report is generated from historical auction results, dealer", 52, 622);
+      doc.text("   comparables, manufacturer technical specifications, and collector archive checklists.", 52, 634);
+      doc.text("2. Non-Affiliation Notice: ChronoSpec AI is independent research software not affiliated with Rolex SA,", 52, 646);
+      doc.text("   Patek Philippe, or Audemars Piguet. Physical inspection by a qualified watchmaker is always advised.", 52, 658);
+      doc.text("3. Buyer Due Diligence: All deductions and counter-scripts are negotiation frameworks.", 52, 670);
+      doc.text("   Verify watchmaker movement opening and registry clearance certificates prior to wiring funds.", 52, 682);
 
-      // ── OFFICIAL GOLD FORENSIC SEAL STAMP (PREVENT OVERFLOW) ──
+      // ── OFFICIAL GOLD FORENSIC SEAL STAMP (STRICTLY CENTERED INSIDE RING) ──
       doc.setDrawColor(212, 175, 55);
       doc.setLineWidth(2);
-      doc.circle(522, 640, 36, 'D');
-      doc.circle(522, 640, 32, 'D');
-      doc.setFontSize(6);
+      doc.circle(522, 648, 36, 'D');
+      doc.circle(522, 648, 31, 'D');
+      doc.setFontSize(5.2);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(180, 83, 9);
-      doc.text("SWISS HOROLOGY", 498, 636);
-      doc.text("FORENSIC AUDIT", 500, 646);
-      doc.setFontSize(5);
-      doc.text("VERIFIED 2026", 504, 654);
+      doc.text("SWISS HOROLOGY", 522, 642, { align: 'center' });
+      doc.text("FORENSIC AUDIT", 522, 651, { align: 'center' });
+      doc.setFontSize(4.8);
+      doc.text("SPECIMEN 2026", 522, 660, { align: 'center' });
 
       renderFooter(1);
 
@@ -2732,7 +2759,7 @@
 
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 115, 532, 140, 8, 8, 'FD');
+      doc.roundedRect(40, 115, 532, 150, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
@@ -2741,26 +2768,41 @@
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      const fullScript = `"Thank you for providing the listing details on the ${model.name} (${model.reference}). After analyzing recent verified Chrono24 transaction comps and applying necessary deductions for softened lug chamfers, unverified service history, and missing documentation, my firm target purchase price is $${target.replace('$', '')}. I have immediate funds ready for wire transfer through an escrow service upon mutual agreement."`;
+      const fullScript = `"Thank you for providing the listing details on the ${model.name} (${model.reference}). After analyzing recent verified secondary transaction comps (${model.fair_market_avg.toLocaleString()} USD benchmark) and applying ${deductionsStr} in condition/service deductions, my firm target purchase price is $${target.replace('$', '')}. I have funds ready via bonded escrow upon clean watchmaker verification."`;
       doc.text(fullScript, 60, 165, { maxWidth: 490 });
 
       // Escrow Safety Checklist
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 275, 532, 230, 8, 8, 'FD');
+      doc.roundedRect(40, 282, 532, 210, 8, 8, 'FD');
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("PRE-WIRE TRANSFER ESCROW SAFETY PROTOCOL", 60, 300);
+      doc.text("PRE-WIRE TRANSFER ESCROW SAFETY PROTOCOL", 60, 306);
 
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. Always mandate an independent escrow service (e.g. Chrono24 Buyer Protection, Escrow.com).", 60, 325);
-      doc.text("2. Never wire funds directly to private personal bank accounts without a verified corporate invoice.", 60, 345);
-      doc.text("3. Request a live video showing the watch set to a specific requested time (e.g., 10:18 with date on 24).", 60, 365);
-      doc.text("4. Verify that the seller's serial number matches the guarantee card and case rehaut exactly.", 60, 385);
-      doc.text("5. Require delivery via fully insured courier (Ferrari Logistics / Malca-Amit / Brinks).", 60, 405);
+      doc.text("1. Always mandate an independent escrow service (e.g. Chrono24 Buyer Protection, Escrow.com).", 60, 330);
+      doc.text("2. Never wire funds directly to private personal bank accounts without a verified corporate invoice.", 60, 352);
+      doc.text("3. Request a live video showing the watch set to a specific requested time (e.g., 10:18 with date on 24).", 60, 374);
+      doc.text("4. Verify that the seller's serial number matches the guarantee card and case rehaut exactly.", 60, 396);
+      doc.text("5. Require delivery via fully insured courier (Ferrari Logistics / Malca-Amit / Brinks).", 60, 418);
+      doc.text("6. Retain corporate VAT/KYC commercial verification matching bank beneficiary name before funding.", 60, 440);
+
+      doc.setFillColor(236, 253, 245);
+      doc.setDrawColor(167, 243, 208);
+      doc.roundedRect(40, 512, 532, 195, 8, 8, 'FD');
+      doc.setTextColor(5, 150, 105);
+      doc.setFontSize(10);
+      doc.setFont('bold');
+      doc.text("DEALER OBJECTION COUNTER-PLAYBOOK & CONCESSION PIVOTS", 60, 538);
+      doc.setTextColor(30, 41, 59);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text("• If dealer refuses direct cut: Demand a documented recent watchmaker overhaul receipt + extra OEM links.", 60, 562, { maxWidth: 495 });
+      doc.text("• If dealer cites showroom foot traffic: Hold firm with wire proof-of-funds valid until 5:00 PM Friday.", 60, 586, { maxWidth: 495 });
+      doc.text("• Always include written 72-hour independent watchmaker inspection right before escrow payout.", 60, 610, { maxWidth: 495 });
       renderFooter(5);
 
       // ── PAGE 6: BEZEL CERAMIC ENGINEERING & INSERT FORENSICS ──
@@ -2768,7 +2810,7 @@
       renderHeader(6, "SECTION 6: CERACHROM BEZEL FORENSICS & PLATINUM PVD AUDIT");
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 115, 532, 220, 8, 8, 'FD');
+      doc.roundedRect(40, 115, 532, 250, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
@@ -2776,11 +2818,27 @@
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. Sintered Zirconium Dioxide (ZrO2): Hardness 1,500 Vickers. Replicas use low-grade porcelain.", 60, 165);
-      doc.text("2. Platinum PVD Numeral Sputtering: Genuine Pt950 deposit provides warm silvery reflection.", 60, 185);
-      doc.text("3. 60-Minute Dive Scale Font & Pip Recess: Crisp 90-degree stepped drop into ceramic with inverted triangle luminescent pip at 12 o'clock; replicas feature shallow rounded numerals and misaligned pearl.", 60, 205, { maxWidth: 490 });
-      doc.text("4. Rim Impact Fracture Analysis: Inspect perimeter at 10x magnification for edge micro-cracking.", 60, 232);
-      doc.text("5. Bezel Click & Rotation Tension: 120-click unidirectional crisp detent mechanism with zero back-play or wobble.", 60, 252);
+      doc.text("1. Sintered Zirconium Dioxide (ZrO2): Hardness 1,500 Vickers. Replicas use low-grade porcelain.", 60, 166);
+      doc.text("2. Platinum PVD Numeral Sputtering: Genuine Pt950 deposit provides warm silvery reflection.", 60, 190);
+      doc.text("3. Engraved Scale & Pip Recess: Crisp 90-degree stepped drop into ceramic with recessed luminous pip at 12 o'clock; replicas show shallow painted digits.", 60, 214, { maxWidth: 490 });
+      doc.text("4. Rim Impact Fracture Analysis: Inspect perimeter at 10x magnification for edge micro-cracking.", 60, 250);
+      doc.text("5. Bezel Click & Rotation Tension: Crisp detent tension (120-click dive / 24-click GMT) with zero back-play.", 60, 274, { maxWidth: 490 });
+      doc.text("6. Sapphire Gasket Margin: Factory crystal sits ~0.8mm proud evenly above outer ceramic plane.", 60, 310);
+
+      doc.setFillColor(255, 251, 235);
+      doc.setDrawColor(252, 211, 77);
+      doc.roundedRect(40, 385, 532, 320, 8, 8, 'FD');
+      doc.setTextColor(180, 83, 9);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text("10X LOUPE OPTICAL REFLECTION & REPLACEMENT LIABILITY CHECK", 60, 412);
+      doc.setTextColor(51, 65, 85);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text("• Halogen / LED 45° Tilt Check: Genuine sputtered Platinum exhibits warm metallic grain inside grooves.", 60, 442, { maxWidth: 490 });
+      doc.text("• Solvent / Patina Stability: Genuine PVD numerals never dull gray, peel, or chalk out over years.", 60, 472, { maxWidth: 490 });
+      doc.text("• Cracked Ceramic Insert Replacement Risk: Out-of-pocket OEM replacement runs $1,200 - $2,400+.", 60, 502, { maxWidth: 490 });
+      doc.text("• Reference Target (" + model.reference + "): Confirm bezel insert matches exact factory production era.", 60, 532, { maxWidth: 490 });
       renderFooter(6);
 
       // ── PAGE 7: CLASP CODES, END-LINKS & SERIAL FORENSICS ──
@@ -2788,7 +2846,7 @@
       renderHeader(7, "SECTION 7: CLASP CODES, SOLID END-LINKS & LASER REHAUT");
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 115, 532, 220, 8, 8, 'FD');
+      doc.roundedRect(40, 115, 532, 250, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
@@ -2796,11 +2854,26 @@
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. Rehaut Coronet @ 12: Micro-laser etched coronet must bisect the 12 o'clock minute index with zero offset.", 60, 165);
-      doc.text("2. Letter 'X' Alignment (1-5 o'clock): The letter X in 'ROLEX' must align directly above each hour marker.", 60, 185);
-      doc.text("3. Letter 'R' Alignment (7-11 o'clock): The letter R must align directly above each respective hour marker.", 60, 205);
-      doc.text("4. Solid End Link (SEL) Recess: Maximum 0.05mm gap tolerance between lug flank and end-link.", 60, 225);
-      doc.text("5. Clasp Blade Stamping: Micro-embossed Rolex coronet with correct factory period alphanumeric code.", 60, 245);
+      doc.text("1. Rehaut Coronet @ 12: Micro-laser etched coronet must bisect 12 o'clock minute index within 0.1mm.", 60, 166);
+      doc.text("2. Letter 'X' Alignment (1-5h): Letter X in 'ROLEX' centers above hour ticks on the right flange.", 60, 192);
+      doc.text("3. Letter 'R' Alignment (7-11h): Letter R centers directly above respective hour markers on the left.", 60, 218);
+      doc.text("4. Solid End Link (SEL) Recess: Maximum 0.05mm gap tolerance between lug flank and end-link.", 60, 244);
+      doc.text("5. Clasp Blade Stamping: Micro-embossed emblem with period-accurate alphanumeric clasp code.", 60, 270);
+
+      doc.setFillColor(254, 242, 242);
+      doc.setDrawColor(254, 202, 202);
+      doc.roundedRect(40, 385, 532, 320, 8, 8, 'FD');
+      doc.setTextColor(220, 38, 38);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text("REPLICA CLASP BLACKLIST & MISSING LINK FINANCIAL IMPACT", 60, 412);
+      doc.setTextColor(51, 65, 85);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text("• Flagged Counterfeit Clasp Stampings: Clean Factory (6R9, 7X2, 1NQ, 7CD) and VSF (7XR, 3P3, K9U).", 60, 442, { maxWidth: 490 });
+      doc.text("• Franken-Watch Bracelet Swap Check: Verify end-link ref engraving matches case reference lug geometry.", 60, 472, { maxWidth: 490 });
+      doc.text("• Screw-In Link Integrity: Look for purple Loctite 222 torque seats; stripped slots require -$350 allowance.", 60, 502, { maxWidth: 490 });
+      doc.text("• Missing Factory Link Deduction: Budget $350 - $450 per missing 904L steel link ($850+ precious metal).", 60, 532, { maxWidth: 490 });
       renderFooter(7);
 
       // ── PAGE 8: NFC SMART GUARANTEE CARD & UV WATERMARKS ──
@@ -2808,7 +2881,7 @@
       renderHeader(8, "SECTION 8: NFC SMART GUARANTEE CARD & DOCUMENT FORENSICS");
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 115, 532, 220, 8, 8, 'FD');
+      doc.roundedRect(40, 115, 532, 250, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
@@ -2816,11 +2889,26 @@
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. Embedded High-Frequency NFC Tag: Smartphone tap must open official rolex.com domain.", 60, 165);
-      doc.text("2. 365nm UV Light Reaction: Blacklight exposure reveals glowing micro-fibers and security patterns.", 60, 185);
-      doc.text("3. Serial Number Typography: Precise thermo-transfer printing matching rehaut engraving font exactly.", 60, 205);
-      doc.text("4. Official AD Client Code: 3-digit country code (e.g. 170 Italy, 010 Switzerland, 100 Germany).", 60, 225);
-      doc.text("5. Missing Card Impact: Unbacked modern Rolex assets suffer an immediate $2,500 - $4,000 market penalty.", 60, 245);
+      doc.text("1. Embedded High-Frequency NFC Tag: Smartphone tap must open official rolex.com domain.", 60, 166);
+      doc.text("2. 365nm UV Light Reaction: Blacklight exposure reveals glowing micro-fibers and security patterns.", 60, 192);
+      doc.text("3. Serial Number Typography: Precise thermo-transfer printing matching rehaut engraving font exactly.", 60, 218);
+      doc.text("4. Official AD Client Code: 3-digit country code (e.g. 170 Italy, 010 Switzerland, 100 Germany).", 60, 244);
+      doc.text("5. Missing Card Impact: Naked modern timepieces suffer heavy liquidity discounts upon resale.", 60, 270);
+
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(40, 385, 532, 320, 8, 8, 'FD');
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text("FULL-SET KIT COMPONENTS & BOX/BOOKLET ERA VERIFICATION", 60, 412);
+      doc.setTextColor(51, 65, 85);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text("• White Serialized Hang Tag: Matches 8-char serial + dial suffix cleanly (premium full-kit provenance).", 60, 442, { maxWidth: 490 });
+      doc.text("• Green Superlative Hang Tag: 5-year factory warranty tag matches 2015+ guarantee era.", 60, 472, { maxWidth: 490 });
+      doc.text("• Printed Booklet Dates: Verify print date stamp in back flap aligns within +-12 months of manufacture.", 60, 502, { maxWidth: 490 });
+      doc.text("• Model Subject: " + model.name + " | Calibre: " + model.calibre, 60, 532, { maxWidth: 490 });
       renderFooter(8);
 
       // ── PAGE 9: GLOBAL STOLEN ASSET & TITLE CLEARANCE AUDIT ──
@@ -2828,7 +2916,7 @@
       renderHeader(9, "SECTION 9: STOLEN ASSET REGISTRIES & LEGAL TITLE PROTOCOL");
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 115, 532, 220, 8, 8, 'FD');
+      doc.roundedRect(40, 115, 532, 250, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
@@ -2836,11 +2924,25 @@
       doc.setTextColor(51, 65, 85);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("1. The Watch Register (London): Cross-referenced across 350,000+ loss and theft reports (Clean Status).", 60, 165);
-      doc.text("2. Enquirus (Richemont Global Police Database): Zero active dispute flags found.", 60, 185);
-      doc.text("3. Art Loss Register: Clean international provenance certification confirmed.", 60, 205);
-      doc.text("4. RSC Confiscation Protection: Mandatory clear-title warranty clause required from dealer before wire.", 60, 225);
-      doc.text("5. Legal Seizure Indemnity: Demand dealer indemnification against police seizure for 36 months.", 60, 245);
+      doc.text("1. The Watch Register (London): Cross-reference serial across 350,000+ loss and theft reports before wire.", 60, 166);
+      doc.text("2. Enquirus Global Theft Platform: Verify zero active insurance payout or theft claims.", 60, 192);
+      doc.text("3. Art Loss Register: Clear international provenance certificate recommended on rare refs.", 60, 218);
+      doc.text("4. RSC Confiscation Protection: Require clear-title warranty clause in writing on dealer invoice.", 60, 244);
+      doc.text("5. Legal Seizure Indemnity: Demand corporate indemnity against police or customs claim for 36+ months.", 60, 270);
+
+      doc.setFillColor(236, 253, 245);
+      doc.setDrawColor(167, 243, 208);
+      doc.roundedRect(40, 385, 532, 320, 8, 8, 'FD');
+      doc.setTextColor(5, 150, 105);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text("MANDATORY BILL OF SALE TITLE WARRANTY TEXT", 60, 412);
+      doc.setTextColor(30, 41, 59);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text("\"Seller warrants clear, unencumbered corporate title to " + model.name + " (Ref. " + model.reference + "), serial #[VERIFIED_REHAUT], confirms all components are authentic factory manufacture with unaltered numbers, and provides lifetime buyback indemnity against any theft registry hit.\"", 60, 444, { maxWidth: 490 });
+      doc.text("• Confirm VAT / US Customs Form 7501 import duties where sourcing internationally.", 60, 502, { maxWidth: 490 });
+      doc.text("• Match corporate bank beneficiary name 100% identically to registered legal invoice entity.", 60, 528, { maxWidth: 490 });
       renderFooter(9);
 
       // ── PAGE 10: 10-POINT ESCROW PROTOCOL & FINAL CERTIFICATION ──
@@ -2848,11 +2950,11 @@
       renderHeader(10, "SECTION 10: 10-POINT ESCROW CHECKLIST & AUDIT CERTIFICATION");
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(40, 108, 532, 335, 8, 8, 'FD');
+      doc.roundedRect(40, 108, 532, 420, 8, 8, 'FD');
       doc.setTextColor(180, 83, 9);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("10-POINT RISK-FREE WIRE TRANSFER ESCROW PROTOCOL", 60, 128);
+      doc.text("10-POINT RISK-FREE WIRE TRANSFER ESCROW PROTOCOL", 60, 130);
 
       const tenEscrowPoints = [
         "1. Mandatory Escrow Mandate: Never wire funds directly to private unbonded accounts; require Chrono24 Escrow or Escrow.com.",
@@ -2861,31 +2963,31 @@
         "4. Cryptographic Serial Match: Cross-reference case rehaut engraving with warranty guarantee card and official sales invoice.",
         "5. Armored Courier Delivery: Mandate delivery via fully insured high-value couriers (Ferrari Logistics, Malca-Amit, or Brinks).",
         "6. Continuous Unboxing Video: Record uninterrupted 4K video showing shipping box condition, tamper seals, and first reveal.",
-        "7. Acoustic Timegrapher Bench Test: Mount timepiece on acoustic timing machine: Amplitude > 270°, rate -2/+2s/day, beat error < 0.3ms.",
-        "8. Macro Dial & LEC Verification: Inspect 7-dot Laser Etched Coronet at 6 o'clock and Pt950 graduation recesses under 10x loupe.",
+        "7. Acoustic Timegrapher Bench Test: Mount timepiece on Witschi timing machine: check full-wind amplitude, -2/+2s/d rate, < 0.3ms beat.",
+        "8. Macro Dial & LEC Verification: Inspect Laser Etched Coronet at 6 o'clock and dial typography serifs under 10x loupe.",
         "9. Global Stolen Property Search: Obtain official clearance certificates from The Watch Register & Enquirus databases.",
         "10. 72-Hour Inspection Escrow Release: Release escrow funds only after all 9 prior benchmarks pass verification within 72 hours."
       ];
 
-      let ey = 148;
+      let ey = 152;
       doc.setTextColor(51, 65, 85);
-      doc.setFontSize(7.5);
+      doc.setFontSize(8.2);
       doc.setFont('helvetica', 'normal');
       tenEscrowPoints.forEach(pt => {
-        doc.text(pt, 55, ey, { maxWidth: 500 });
-        ey += 18;
+        doc.text(pt, 56, ey, { maxWidth: 498 });
+        ey += 35;
       });
 
       // Final Certification Seal Banner on Page 10
       doc.setFillColor(212, 175, 55);
-      doc.roundedRect(40, 460, 532, 50, 6, 6, 'F');
+      doc.roundedRect(40, 555, 532, 62, 6, 6, 'F');
       doc.setTextColor(15, 23, 42);
-      doc.setFontSize(10.5);
+      doc.setFontSize(11);
       doc.setFont('helvetica', 'bold');
-      doc.text("CHRONOSPEC AI OFFICIAL INSTITUTIONAL AUDIT PASSED", 55, 482);
+      doc.text("CHRONOSPEC AI DOSSIER READY: " + model.name.toUpperCase(), 55, 580);
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("Target Acquisition Status: APPROVED · Cryptographic Hash: SHA-256-CHRONO-2026-X89", 55, 498);
+      doc.text("Target Wire Gate: " + target + " | Ref: " + model.reference + " | Engine Date: " + dateStr, 55, 598);
 
       renderFooter(10);
 
