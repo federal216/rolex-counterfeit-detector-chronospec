@@ -9,3 +9,4 @@ node_modules/
 .vercel
 .vercel
 .env*
+data/PAYMENT_GATEWAYS_ACCOUNT_REGISTRY.md

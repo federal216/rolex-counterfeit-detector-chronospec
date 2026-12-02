@@ -603,6 +603,9 @@
               "Thank you for sharing the listing details. After cross-referencing recent verified Chrono24 and WatchCharts comps for this reference and factoring the Calibre 3235 second-wheel amplitude collapse telemetry plus softened lug chamfers requiring recutting, my maximum firm wire transfer offer is <strong class='text-amber-400'>[TARGET PRICE]</strong>. Ready to wire funds upon invoice with 10-point escrow verification."
             </p>
             
+            <!-- Blurred Page-1 Dossier Preview (Before Payment) -->
+            <div id="chronoResultsDocPreview" class="mt-4"></div>
+
             <!-- Paywall Overlay banner for scripts & PDF -->
             <div id="chronoScriptLockOverlay" class="mt-3 p-4 rounded-xl bg-gradient-to-r from-amber-950/80 via-black to-amber-950/80 border border-amber-500/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
               <div>
@@ -746,16 +749,19 @@
 
   <!-- CHECKOUT MODAL (WHOP & CRYPTO) -->
   <div id="checkoutModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="bg-gradient-to-b from-[#101522] to-[#070a0f] border border-amber-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full relative shadow-[0_0_60px_rgba(245,158,11,0.25)] space-y-5">
+    <div class="bg-gradient-to-b from-[#101522] to-[#070a0f] border border-amber-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full relative shadow-[0_0_60px_rgba(245,158,11,0.25)] space-y-5 max-h-[92vh] overflow-y-auto">
       <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-2xl font-mono cursor-pointer">&times;</button>
 
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center font-black text-black text-lg">⌚</div>
         <div>
           <h3 class="text-lg font-black text-white">ChronoSpec AI VIP Dossier</h3>
-          <p class="text-xs text-zinc-400">Instant 10-Page PDF + Dealer Negotiation Kit ($89.00)</p>
+          <p id="chronoModalSubtitle" class="text-xs text-zinc-400">Instant 10-Page PDF + Dealer Negotiation Kit ($89.00)</p>
         </div>
       </div>
+
+      <!-- Blurred Page-1 Preview Inside Checkout -->
+      <div id="chronoModalDocPreview"></div>
 
       <!-- Required Customer Email for Guaranteed PDF Delivery -->
       <div class="space-y-1.5">
@@ -1933,6 +1939,91 @@
 
       const script = `"Thank you for the details on the ${model.name} (${model.reference}). After cross-referencing verified secondary comps and factoring deductions for ${document.getElementById('checkMissingCard').checked ? 'the missing guarantee card, ' : ''}${document.getElementById('checkPolished').checked ? 'softened lug chamfers, ' : ''}and upcoming overhaul tolerances, my maximum firm offer is $${target.toLocaleString()}. We are ready to wire funds immediately upon invoice."`;
       document.getElementById('counterScriptText').innerText = script;
+      renderChronoDocPreview();
+    }
+
+    function escapeChronoHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function buildChronoPageOnePreviewMarkup(compact = false) {
+      if (chronoPaymentVerified) return '';
+      const audit = window._chronoLastAudit || {};
+      const sel = document.getElementById('watchSelect');
+      const key = audit.key || (sel ? sel.value : 'rolex_sub_126610ln');
+      const model = audit.model || WATCH_DB.models[key] || { name: 'Rolex Submariner Date 41mm Black', reference: '126610LN', calibre: 'Rolex Calibre 3235', fair_market_avg: 13900 };
+      const asking = audit.asking || parseFloat(document.getElementById('watchAskingPrice')?.value) || model.fair_market_avg;
+      const fair = audit.fair || model.fair_market_avg || asking;
+      const target = audit.target || Math.max(1000, asking - (audit.deductions || 2800));
+      const dateStr = new Date().toISOString().split('T')[0];
+
+      return `
+        <div class="rounded-2xl border-2 border-amber-500/40 bg-white text-slate-900 overflow-hidden shadow-2xl text-left">
+          <div class="h-1.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600"></div>
+          <div class="bg-slate-900 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-black tracking-wider text-white uppercase truncate">CHRONOSPEC AI — HOROLOGICAL FORENSIC DOSSIER</div>
+              <div class="text-[10px] font-mono text-amber-400 truncate">PAGE 1 OF 10 &bull; ${escapeChronoHtml(dateStr)} &bull; Ref. ${escapeChronoHtml(model.reference)}</div>
+            </div>
+            <span class="shrink-0 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✓ READY</span>
+          </div>
+          <div class="relative ${compact ? 'p-3.5' : 'p-5'} bg-slate-50">
+            <div class="blur-[5.5px] select-none pointer-events-none space-y-3" aria-hidden="true">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div>
+                  <div class="text-xs font-extrabold text-amber-700 uppercase">Section 1: Executive Appraisal &amp; Value Certificate</div>
+                  <div class="text-sm font-black text-slate-900">${escapeChronoHtml(model.name)} (${escapeChronoHtml(model.calibre)})</div>
+                </div>
+                <div class="text-[10px] font-mono bg-amber-100 text-amber-800 px-2 py-1 rounded font-bold">ESCROW GATE</div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                <div class="bg-white border border-slate-200 rounded-lg p-2">
+                  <div class="text-[9px] text-slate-500 uppercase">Seller Ask</div>
+                  <div class="text-xs sm:text-sm font-black text-slate-900">$${Math.round(asking).toLocaleString()}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg p-2">
+                  <div class="text-[9px] text-slate-500 uppercase">Fair Benchmark</div>
+                  <div class="text-xs sm:text-sm font-black text-emerald-700">$${Math.round(fair).toLocaleString()}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg p-2">
+                  <div class="text-[9px] text-slate-500 uppercase">Target Wire Offer</div>
+                  <div class="text-xs sm:text-sm font-black text-amber-700">$${Math.round(target).toLocaleString()}</div>
+                </div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-700 space-y-1">
+                <div class="font-bold text-slate-900">1. Clean/VSF Super-Clone Rehaut &amp; LEC Micro-Audit · 2. 10-Point Escrow Wire Checklist</div>
+                <div>"Factoring secondary comps and documented overhaul deductions, my firm cash offer is $${Math.round(target).toLocaleString()} subject to Witschi timegrapher verification..."</div>
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/60 to-slate-950/85 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-mono font-bold uppercase mb-1.5">
+                <span>🔒 Document Compiled — Pay &amp; Download</span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white">Your 10-Page ${escapeChronoHtml(model.reference)} Dossier Is Ready</div>
+              <div class="text-[11px] text-zinc-300 font-mono mt-0.5 max-w-sm">Complete checkout ($89) to unblur Page 1–10 and download your PDF + Dealer Script.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChronoDocPreview() {
+      const audit = window._chronoLastAudit || {};
+      const sel = document.getElementById('watchSelect');
+      const model = audit.model || (sel ? WATCH_DB.models[sel.value] : null);
+      const sub = document.getElementById('chronoModalSubtitle');
+      if (sub && model) sub.innerText = `${model.name} (${model.reference}) · Instant 10-Page PDF ($89.00)`;
+
+      const resEl = document.getElementById('chronoResultsDocPreview');
+      if (resEl) {
+        resEl.innerHTML = buildChronoPageOnePreviewMarkup(false);
+        resEl.classList.toggle('hidden', !!chronoPaymentVerified);
+      }
+      const modalEl = document.getElementById('chronoModalDocPreview');
+      if (modalEl) {
+        modalEl.innerHTML = buildChronoPageOnePreviewMarkup(true);
+        modalEl.classList.toggle('hidden', !!chronoPaymentVerified);
+      }
     }
 
     const CHRONO_API_BASE_KEY = 'FEDERAL216_API_BASE';
@@ -2081,6 +2172,8 @@
 
     // MODAL HANDLERS
     function openCheckoutModal() {
+      if (typeof calculateWatchAudit === 'function') calculateWatchAudit();
+      renderChronoDocPreview();
       document.getElementById('checkoutModal').classList.remove('hidden');
       const emailEl = document.getElementById('chronoCustEmail');
       const saved = getChronoCustomerEmail();
@@ -2271,6 +2364,7 @@
           return;
         }
         chronoPaymentVerified = true;
+        renderChronoDocPreview();
         saveChronoPendingOrder({ paymentMethod: 'crypto', transactionId: check.txHash, network: check.network });
         document.getElementById('downloadPdfSection').classList.remove('hidden');
         if (statusMsg) {
@@ -3043,6 +3137,7 @@
       }
 
       chronoPaymentVerified = true;
+      renderChronoDocPreview();
       setTimeout(() => {
         openCheckoutModal();
         document.getElementById('downloadPdfSection').classList.remove('hidden');
