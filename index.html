@@ -2266,7 +2266,7 @@
       const email = requireChronoEmail();
       if (!email) return;
       saveChronoPendingOrder({ paymentMethod: 'whop' });
-      const whopUrl = `https://whop.com/cabinetscan-ai/chronospec-ai-vip-watch-appraisal-dossier?email=${encodeURIComponent(email)}`;
+      const whopUrl = `https://whop.com/hseapp/chronospec-ai-vip-dossier/?email=${encodeURIComponent(email)}`;
       window.open(whopUrl, '_blank') || (window.location.href = whopUrl);
     }
 
