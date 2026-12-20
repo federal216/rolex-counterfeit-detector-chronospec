@@ -1,9 +1,9 @@
-name: ChronoSpec AI Weekly Horology Market Tracker
+name: Monthly Horology Market Tracker
 
 on:
   schedule:
-    # Runs every Monday at 00:00 UTC (free GitHub Actions runner)
-    - cron: '0 0 * * 1'
+    # Runs once a month on the 28th at 04:10 UTC (07:10 TRT)
+    - cron: '10 4 28 * *'
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 permissions:
@@ -12,6 +12,7 @@ permissions:
 jobs:
   track-market:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
