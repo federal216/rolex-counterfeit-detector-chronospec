@@ -3,7 +3,7 @@ import json
 import pathlib
 import re
 
-ROOT = pathlib.Path(r"C:\Users\İBO\.copilot\repos\rolex-counterfeit-detector-chronospec")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE_URL = "https://federal216.github.io/rolex-counterfeit-detector-chronospec"
 TODAY = "2026-12-02"
 

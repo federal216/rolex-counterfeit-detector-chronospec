@@ -1,16 +1,17 @@
 {
-  "crawler_version": "2.4.0",
-  "last_crawled_at": "2026-12-14T12:09:07.846405",
-  "market_week": "2026-W50",
+  "crawler_version": "3.0.0",
+  "data_mode": "reference_benchmark_index",
+  "pricing_basis": "Deterministic catalog reference spreads (Dealer Ask +11% / Cash Target -7%)",
+  "last_crawled_at": "2026-12-22T00:00:00Z",
+  "market_period": "2026-12",
   "benchmark_sources": [
-    "Chrono24 European & US Verified Dealer Network",
-    "WatchCharts Secondary Market Index",
-    "Antiquorum & Phillips Geneva Auction Records",
-    "Rolex Forums & r/Watches Verified Private Sales"
+    "ChronoSpec Curated Master Reference Catalog",
+    "Chrono24 Verified Dealer Reference Spread Benchmarks",
+    "WatchCharts Secondary Market Baseline Curves",
+    "Antiquorum & Phillips Geneva Reference Archive"
   ],
   "macro_index": {
-    "rolex_composite_index": "248.4 pts",
-    "weekly_trend_pct": 0.09,
+    "rolex_composite_index": "248.4 pts (Reference Baseline)",
     "liquidity_rating": "High / Immediate Clearance for Steel Sports",
     "dealer_negotiation_headroom": "6.5% - 11.2% Off Listed Ask"
   },
@@ -20,646 +21,608 @@
       "model_name": "Rolex Submariner Date 41mm Black",
       "family": "Submariner",
       "retail_msrp": 10250,
-      "current_fair_comp_avg": 13550,
-      "current_dealer_avg_ask": 15189,
+      "current_fair_comp_avg": 13800,
+      "current_dealer_avg_ask": 15318,
       "comp_range_usd": [
-        12684,
-        15062
+        12800,
+        15200
       ],
-      "dealer_markup_spread_usd": 1639,
-      "weekly_momentum_pct": -1.81,
-      "active_market_listings": 125,
-      "avg_days_to_clear": 28,
-      "target_cash_counter_offer": 12601
+      "dealer_markup_spread_usd": 1518,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 12834,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_sub_126610lv": {
       "reference": "126610LV",
       "model_name": "Rolex Submariner Date 41mm 'Starbucks / Kermit'",
       "family": "Submariner",
       "retail_msrp": 10800,
-      "current_fair_comp_avg": 15771,
-      "current_dealer_avg_ask": 17127,
+      "current_fair_comp_avg": 15600,
+      "current_dealer_avg_ask": 17316,
       "comp_range_usd": [
-        14680,
-        17294
+        14600,
+        17200
       ],
-      "dealer_markup_spread_usd": 1356,
-      "weekly_momentum_pct": 1.1,
-      "active_market_listings": 66,
-      "avg_days_to_clear": 16,
-      "target_cash_counter_offer": 14667
+      "dealer_markup_spread_usd": 1716,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 14508,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_sub_116610lv": {
       "reference": "116610LV",
       "model_name": "Rolex Submariner Date 40mm 'Hulk'",
       "family": "Submariner",
       "retail_msrp": 9050,
-      "current_fair_comp_avg": 22270,
-      "current_dealer_avg_ask": 25320,
+      "current_fair_comp_avg": 21800,
+      "current_dealer_avg_ask": 24198,
       "comp_range_usd": [
-        20013,
-        24764
+        19800,
+        24500
       ],
-      "dealer_markup_spread_usd": 3050,
-      "weekly_momentum_pct": 2.16,
-      "active_market_listings": 44,
-      "avg_days_to_clear": 14,
-      "target_cash_counter_offer": 20711
+      "dealer_markup_spread_usd": 2398,
+      "avg_days_to_clear_benchmark": 35,
+      "target_cash_counter_offer": 20274,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_sub_16610": {
       "reference": "16610",
       "model_name": "Rolex Submariner Date 40mm Aluminum Bezel",
       "family": "Submariner",
       "retail_msrp": 5500,
-      "current_fair_comp_avg": 9375,
-      "current_dealer_avg_ask": 10603,
+      "current_fair_comp_avg": 9400,
+      "current_dealer_avg_ask": 10434,
       "comp_range_usd": [
-        8189,
-        11185
+        8200,
+        11200
       ],
-      "dealer_markup_spread_usd": 1228,
-      "weekly_momentum_pct": -0.26,
-      "active_market_listings": 91,
-      "avg_days_to_clear": 36,
-      "target_cash_counter_offer": 8718
+      "dealer_markup_spread_usd": 1034,
+      "avg_days_to_clear_benchmark": 44,
+      "target_cash_counter_offer": 8742,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_sub_nodate_124060": {
       "reference": "124060",
       "model_name": "Rolex Submariner 'No-Date' 41mm",
       "family": "Submariner",
       "retail_msrp": 9100,
-      "current_fair_comp_avg": 12458,
-      "current_dealer_avg_ask": 14077,
+      "current_fair_comp_avg": 12200,
+      "current_dealer_avg_ask": 13542,
       "comp_range_usd": [
-        11621,
-        13542
+        11500,
+        13400
       ],
-      "dealer_markup_spread_usd": 1619,
-      "weekly_momentum_pct": 2.12,
-      "active_market_listings": 92,
-      "avg_days_to_clear": 44,
-      "target_cash_counter_offer": 11585
+      "dealer_markup_spread_usd": 1342,
+      "avg_days_to_clear_benchmark": 30,
+      "target_cash_counter_offer": 11346,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_daytona_126500ln": {
       "reference": "126500LN",
       "model_name": "Rolex Cosmograph Daytona 40mm Ceramic (Current Gen)",
       "family": "Daytona",
       "retail_msrp": 15100,
-      "current_fair_comp_avg": 31997,
-      "current_dealer_avg_ask": 35292,
+      "current_fair_comp_avg": 31500,
+      "current_dealer_avg_ask": 34965,
       "comp_range_usd": [
-        29229,
-        34772
+        29000,
+        34500
       ],
-      "dealer_markup_spread_usd": 3295,
-      "weekly_momentum_pct": 1.58,
-      "active_market_listings": 177,
-      "avg_days_to_clear": 20,
-      "target_cash_counter_offer": 29757
+      "dealer_markup_spread_usd": 3465,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 29295,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_daytona_116500ln": {
       "reference": "116500LN",
       "model_name": "Rolex Cosmograph Daytona 40mm 'Panda' White Dial",
       "family": "Daytona",
       "retail_msrp": 14550,
-      "current_fair_comp_avg": 30360,
-      "current_dealer_avg_ask": 32910,
+      "current_fair_comp_avg": 29800,
+      "current_dealer_avg_ask": 33078,
       "comp_range_usd": [
-        27758,
-        32805
+        27500,
+        32500
       ],
-      "dealer_markup_spread_usd": 2550,
-      "weekly_momentum_pct": 1.88,
-      "active_market_listings": 179,
-      "avg_days_to_clear": 45,
-      "target_cash_counter_offer": 28234
+      "dealer_markup_spread_usd": 3278,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 27714,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_daytona_116520": {
       "reference": "116520",
       "model_name": "Rolex Cosmograph Daytona 40mm Stainless Steel Bezel",
       "family": "Daytona",
       "retail_msrp": 11250,
-      "current_fair_comp_avg": 19716,
-      "current_dealer_avg_ask": 22042,
+      "current_fair_comp_avg": 19800,
+      "current_dealer_avg_ask": 21978,
       "comp_range_usd": [
-        17962,
-        22951
+        18000,
+        23000
       ],
-      "dealer_markup_spread_usd": 2326,
-      "weekly_momentum_pct": -0.42,
-      "active_market_listings": 75,
-      "avg_days_to_clear": 25,
-      "target_cash_counter_offer": 18335
+      "dealer_markup_spread_usd": 2178,
+      "avg_days_to_clear_benchmark": 38,
+      "target_cash_counter_offer": 18414,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_daytona_116506_plat": {
       "reference": "116506",
       "model_name": "Rolex Daytona 40mm Platinum 'Platona' Ice Blue Dial",
       "family": "Daytona",
       "retail_msrp": 75650,
-      "current_fair_comp_avg": 97209,
-      "current_dealer_avg_ask": 106541,
+      "current_fair_comp_avg": 98500,
+      "current_dealer_avg_ask": 109335,
       "comp_range_usd": [
-        91397,
-        114246
+        92000,
+        115000
       ],
-      "dealer_markup_spread_usd": 9332,
-      "weekly_momentum_pct": -1.31,
-      "active_market_listings": 59,
-      "avg_days_to_clear": 14,
-      "target_cash_counter_offer": 90404
+      "dealer_markup_spread_usd": 10835,
+      "avg_days_to_clear_benchmark": 37,
+      "target_cash_counter_offer": 91605,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_gmt_126710blro": {
       "reference": "126710BLRO",
       "model_name": "Rolex GMT-Master II 'Pepsi' Jubilee/Oyster",
       "family": "GMT-Master II",
       "retail_msrp": 10900,
-      "current_fair_comp_avg": 19145,
-      "current_dealer_avg_ask": 21404,
+      "current_fair_comp_avg": 19500,
+      "current_dealer_avg_ask": 21645,
       "comp_range_usd": [
-        18034,
-        21601
+        18200,
+        21800
       ],
-      "dealer_markup_spread_usd": 2259,
-      "weekly_momentum_pct": -1.82,
-      "active_market_listings": 54,
-      "avg_days_to_clear": 26,
-      "target_cash_counter_offer": 17804
+      "dealer_markup_spread_usd": 2145,
+      "avg_days_to_clear_benchmark": 33,
+      "target_cash_counter_offer": 18135,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_gmt_126710blnr": {
       "reference": "126710BLNR",
       "model_name": "Rolex GMT-Master II 'Batman / Batgirl'",
       "family": "GMT-Master II",
       "retail_msrp": 10900,
-      "current_fair_comp_avg": 15749,
-      "current_dealer_avg_ask": 17717,
+      "current_fair_comp_avg": 15800,
+      "current_dealer_avg_ask": 17538,
       "comp_range_usd": [
-        14776,
-        17172
+        14800,
+        17200
       ],
-      "dealer_markup_spread_usd": 1968,
-      "weekly_momentum_pct": -0.32,
-      "active_market_listings": 63,
-      "avg_days_to_clear": 39,
-      "target_cash_counter_offer": 14646
+      "dealer_markup_spread_usd": 1738,
+      "avg_days_to_clear_benchmark": 30,
+      "target_cash_counter_offer": 14694,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_gmt_126720vtnr": {
       "reference": "126720VTNR",
       "model_name": "Rolex GMT-Master II 'Sprite / Destro' Left-Handed",
       "family": "GMT-Master II",
       "retail_msrp": 11250,
-      "current_fair_comp_avg": 16823,
-      "current_dealer_avg_ask": 19043,
+      "current_fair_comp_avg": 16900,
+      "current_dealer_avg_ask": 18759,
       "comp_range_usd": [
-        15465,
-        18458
+        15500,
+        18500
       ],
-      "dealer_markup_spread_usd": 2220,
-      "weekly_momentum_pct": -0.45,
-      "active_market_listings": 118,
-      "avg_days_to_clear": 16,
-      "target_cash_counter_offer": 15645
+      "dealer_markup_spread_usd": 1859,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 15717,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_gmt_126711chnr": {
       "reference": "126711CHNR",
       "model_name": "Rolex GMT-Master II 'Root Beer' Everose Rolesor",
       "family": "GMT-Master II",
       "retail_msrp": 16150,
-      "current_fair_comp_avg": 18578,
-      "current_dealer_avg_ask": 20658,
+      "current_fair_comp_avg": 18900,
+      "current_dealer_avg_ask": 20979,
       "comp_range_usd": [
-        17351,
-        20623
+        17500,
+        20800
       ],
-      "dealer_markup_spread_usd": 2080,
-      "weekly_momentum_pct": -1.7,
-      "active_market_listings": 149,
-      "avg_days_to_clear": 22,
-      "target_cash_counter_offer": 17277
+      "dealer_markup_spread_usd": 2079,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 17577,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_ym_126622": {
       "reference": "126622",
       "model_name": "Rolex Yacht-Master 40mm Rolesium Rhodium / Blue",
       "family": "Yacht-Master",
       "retail_msrp": 12300,
-      "current_fair_comp_avg": 14387,
-      "current_dealer_avg_ask": 16156,
+      "current_fair_comp_avg": 14200,
+      "current_dealer_avg_ask": 15762,
       "comp_range_usd": [
-        13287,
-        15602
+        13200,
+        15500
       ],
-      "dealer_markup_spread_usd": 1769,
-      "weekly_momentum_pct": 1.32,
-      "active_market_listings": 118,
-      "avg_days_to_clear": 29,
-      "target_cash_counter_offer": 13379
+      "dealer_markup_spread_usd": 1562,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 13206,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_ym_226627_ti": {
       "reference": "226627",
       "model_name": "Rolex Yacht-Master 42mm RLX Titanium",
       "family": "Yacht-Master",
       "retail_msrp": 14050,
-      "current_fair_comp_avg": 24392,
-      "current_dealer_avg_ask": 27465,
+      "current_fair_comp_avg": 24500,
+      "current_dealer_avg_ask": 27195,
       "comp_range_usd": [
-        21951,
-        27439
+        22000,
+        27500
       ],
-      "dealer_markup_spread_usd": 3073,
-      "weekly_momentum_pct": -0.44,
-      "active_market_listings": 82,
-      "avg_days_to_clear": 35,
-      "target_cash_counter_offer": 22684
+      "dealer_markup_spread_usd": 2695,
+      "avg_days_to_clear_benchmark": 36,
+      "target_cash_counter_offer": 22785,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_ym_126655_everose": {
       "reference": "126655",
       "model_name": "Rolex Yacht-Master 40mm Everose Gold Oysterflex",
       "family": "Yacht-Master",
       "retail_msrp": 29850,
-      "current_fair_comp_avg": 27812,
-      "current_dealer_avg_ask": 31121,
+      "current_fair_comp_avg": 27200,
+      "current_dealer_avg_ask": 30192,
       "comp_range_usd": [
-        25786,
-        29831
+        25500,
+        29500
       ],
-      "dealer_markup_spread_usd": 3309,
-      "weekly_momentum_pct": 2.25,
-      "active_market_listings": 48,
-      "avg_days_to_clear": 38,
-      "target_cash_counter_offer": 25865
+      "dealer_markup_spread_usd": 2992,
+      "avg_days_to_clear_benchmark": 30,
+      "target_cash_counter_offer": 25296,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_ym2_116680": {
       "reference": "116680",
       "model_name": "Rolex Yacht-Master II 44mm Regatta Chronograph",
       "family": "Yacht-Master II",
       "retail_msrp": 18750,
-      "current_fair_comp_avg": 17671,
-      "current_dealer_avg_ask": 19508,
+      "current_fair_comp_avg": 17400,
+      "current_dealer_avg_ask": 19314,
       "comp_range_usd": [
-        16124,
-        19349
+        16000,
+        19200
       ],
-      "dealer_markup_spread_usd": 1837,
-      "weekly_momentum_pct": 1.56,
-      "active_market_listings": 69,
-      "avg_days_to_clear": 26,
-      "target_cash_counter_offer": 16434
+      "dealer_markup_spread_usd": 1914,
+      "avg_days_to_clear_benchmark": 33,
+      "target_cash_counter_offer": 16182,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_seadweller_126600": {
       "reference": "126600",
       "model_name": "Rolex Sea-Dweller 43mm 'Single Red'",
       "family": "Sea-Dweller",
       "retail_msrp": 13250,
-      "current_fair_comp_avg": 14204,
-      "current_dealer_avg_ask": 16007,
+      "current_fair_comp_avg": 13900,
+      "current_dealer_avg_ask": 15429,
       "comp_range_usd": [
-        12940,
-        15265
+        12800,
+        15100
       ],
-      "dealer_markup_spread_usd": 1803,
-      "weekly_momentum_pct": 2.19,
-      "active_market_listings": 68,
-      "avg_days_to_clear": 42,
-      "target_cash_counter_offer": 13209
+      "dealer_markup_spread_usd": 1529,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 12927,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_deepsea_136660_dblue": {
       "reference": "136660",
       "model_name": "Rolex Deepsea 44mm D-Blue 'James Cameron'",
       "family": "Deepsea",
       "retail_msrp": 14500,
-      "current_fair_comp_avg": 16600,
-      "current_dealer_avg_ask": 18459,
+      "current_fair_comp_avg": 16200,
+      "current_dealer_avg_ask": 17982,
       "comp_range_usd": [
-        15387,
-        18019
+        15200,
+        17800
       ],
-      "dealer_markup_spread_usd": 1859,
-      "weekly_momentum_pct": 2.47,
-      "active_market_listings": 167,
-      "avg_days_to_clear": 45,
-      "target_cash_counter_offer": 15438
+      "dealer_markup_spread_usd": 1782,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 15066,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_deepsea_challenge_126067": {
       "reference": "126067",
       "model_name": "Rolex Deepsea Challenge 50mm RLX Titanium",
       "family": "Deepsea",
       "retail_msrp": 26000,
-      "current_fair_comp_avg": 34479,
-      "current_dealer_avg_ask": 38133,
+      "current_fair_comp_avg": 34000,
+      "current_dealer_avg_ask": 37740,
       "comp_range_usd": [
-        30211,
-        39274
+        30000,
+        39000
       ],
-      "dealer_markup_spread_usd": 3654,
-      "weekly_momentum_pct": 1.41,
-      "active_market_listings": 41,
-      "avg_days_to_clear": 14,
-      "target_cash_counter_offer": 32065
+      "dealer_markup_spread_usd": 3740,
+      "avg_days_to_clear_benchmark": 39,
+      "target_cash_counter_offer": 31620,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_explorer_124270": {
       "reference": "124270",
       "model_name": "Rolex Explorer I 36mm Classic",
       "family": "Explorer",
       "retail_msrp": 7450,
-      "current_fair_comp_avg": 8158,
-      "current_dealer_avg_ask": 8810,
+      "current_fair_comp_avg": 8200,
+      "current_dealer_avg_ask": 9102,
       "comp_range_usd": [
-        7580,
-        8877
+        7600,
+        8900
       ],
-      "dealer_markup_spread_usd": 652,
-      "weekly_momentum_pct": -0.51,
-      "active_market_listings": 162,
-      "avg_days_to_clear": 42,
-      "target_cash_counter_offer": 7586
+      "dealer_markup_spread_usd": 902,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 7626,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_explorer_224270_40": {
       "reference": "224270",
       "model_name": "Rolex Explorer I 40mm",
       "family": "Explorer",
       "retail_msrp": 7700,
-      "current_fair_comp_avg": 8668,
-      "current_dealer_avg_ask": 9872,
+      "current_fair_comp_avg": 8600,
+      "current_dealer_avg_ask": 9546,
       "comp_range_usd": [
-        8032,
-        9337
+        8000,
+        9300
       ],
-      "dealer_markup_spread_usd": 1204,
-      "weekly_momentum_pct": 0.8,
-      "active_market_listings": 174,
-      "avg_days_to_clear": 18,
-      "target_cash_counter_offer": 8061
+      "dealer_markup_spread_usd": 946,
+      "avg_days_to_clear_benchmark": 30,
+      "target_cash_counter_offer": 7998,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_explorer2_226570": {
       "reference": "226570",
       "model_name": "Rolex Explorer II 'Polar' 42mm White Dial",
       "family": "Explorer II",
       "retail_msrp": 9650,
-      "current_fair_comp_avg": 11661,
-      "current_dealer_avg_ask": 12628,
+      "current_fair_comp_avg": 11800,
+      "current_dealer_avg_ask": 13098,
       "comp_range_usd": [
-        10736,
-        12824
+        10800,
+        12900
       ],
-      "dealer_markup_spread_usd": 967,
-      "weekly_momentum_pct": -1.17,
-      "active_market_listings": 178,
-      "avg_days_to_clear": 40,
-      "target_cash_counter_offer": 10844
+      "dealer_markup_spread_usd": 1298,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 10974,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_skydweller_326934": {
       "reference": "326934",
       "model_name": "Rolex Sky-Dweller 42mm Blue Dial Jubilee",
       "family": "Sky-Dweller",
       "retail_msrp": 15650,
-      "current_fair_comp_avg": 22024,
-      "current_dealer_avg_ask": 23984,
+      "current_fair_comp_avg": 21500,
+      "current_dealer_avg_ask": 23865,
       "comp_range_usd": [
-        20041,
-        23786
+        19800,
+        23500
       ],
-      "dealer_markup_spread_usd": 1960,
-      "weekly_momentum_pct": 2.44,
-      "active_market_listings": 128,
-      "avg_days_to_clear": 34,
-      "target_cash_counter_offer": 20482
+      "dealer_markup_spread_usd": 2365,
+      "avg_days_to_clear_benchmark": 32,
+      "target_cash_counter_offer": 19995,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_datejust_126334": {
       "reference": "126334",
       "model_name": "Rolex Datejust 41mm Wimbledon Dial Fluted Jubilee",
       "family": "Datejust",
       "retail_msrp": 10500,
-      "current_fair_comp_avg": 13061,
-      "current_dealer_avg_ask": 14210,
+      "current_fair_comp_avg": 13200,
+      "current_dealer_avg_ask": 14652,
       "comp_range_usd": [
-        12334,
-        14125
+        12400,
+        14200
       ],
-      "dealer_markup_spread_usd": 1149,
-      "weekly_momentum_pct": -1.05,
-      "active_market_listings": 101,
-      "avg_days_to_clear": 31,
-      "target_cash_counter_offer": 12146
+      "dealer_markup_spread_usd": 1452,
+      "avg_days_to_clear_benchmark": 29,
+      "target_cash_counter_offer": 12276,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_daydate_228238": {
       "reference": "228238",
       "model_name": "Rolex Day-Date 40mm 'President' 18k Yellow Gold",
       "family": "Day-Date",
       "retail_msrp": 39600,
-      "current_fair_comp_avg": 41524,
-      "current_dealer_avg_ask": 45759,
+      "current_fair_comp_avg": 41500,
+      "current_dealer_avg_ask": 46065,
       "comp_range_usd": [
-        38511,
-        45013
+        38500,
+        45000
       ],
-      "dealer_markup_spread_usd": 4235,
-      "weekly_momentum_pct": 0.06,
-      "active_market_listings": 107,
-      "avg_days_to_clear": 44,
-      "target_cash_counter_offer": 38617
+      "dealer_markup_spread_usd": 4565,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 38595,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_airking_126900": {
       "reference": "126900",
       "model_name": "Rolex Air-King 40mm (Current Gen with Crown Guards)",
       "family": "Air-King",
       "retail_msrp": 7500,
-      "current_fair_comp_avg": 8617,
-      "current_dealer_avg_ask": 9392,
+      "current_fair_comp_avg": 8600,
+      "current_dealer_avg_ask": 9546,
       "comp_range_usd": [
-        8007,
-        9409
+        8000,
+        9400
       ],
-      "dealer_markup_spread_usd": 775,
-      "weekly_momentum_pct": 0.2,
-      "active_market_listings": 72,
-      "avg_days_to_clear": 33,
-      "target_cash_counter_offer": 8013
+      "dealer_markup_spread_usd": 946,
+      "avg_days_to_clear_benchmark": 31,
+      "target_cash_counter_offer": 7998,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_milgauss_116400gv": {
       "reference": "116400GV",
       "model_name": "Rolex Milgauss 40mm Z-Blue Dial Green Sapphire",
       "family": "Milgauss",
       "retail_msrp": 9300,
-      "current_fair_comp_avg": 13061,
-      "current_dealer_avg_ask": 14158,
+      "current_fair_comp_avg": 12800,
+      "current_dealer_avg_ask": 14208,
       "comp_range_usd": [
-        11920,
-        14344
+        11800,
+        14200
       ],
-      "dealer_markup_spread_usd": 1097,
-      "weekly_momentum_pct": 2.04,
-      "active_market_listings": 87,
-      "avg_days_to_clear": 25,
-      "target_cash_counter_offer": 12146
+      "dealer_markup_spread_usd": 1408,
+      "avg_days_to_clear_benchmark": 33,
+      "target_cash_counter_offer": 11904,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_op41_124300": {
       "reference": "124300",
       "model_name": "Rolex Oyster Perpetual 41mm Turquoise 'Tiffany' Dial",
       "family": "Oyster Perpetual",
       "retail_msrp": 6400,
-      "current_fair_comp_avg": 11695,
-      "current_dealer_avg_ask": 12864,
+      "current_fair_comp_avg": 11500,
+      "current_dealer_avg_ask": 12765,
       "comp_range_usd": [
-        10589,
-        14925
+        10500,
+        14800
       ],
-      "dealer_markup_spread_usd": 1169,
-      "weekly_momentum_pct": 1.7,
-      "active_market_listings": 64,
-      "avg_days_to_clear": 25,
-      "target_cash_counter_offer": 10876
+      "dealer_markup_spread_usd": 1265,
+      "avg_days_to_clear_benchmark": 45,
+      "target_cash_counter_offer": 10695,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_1908_52508": {
       "reference": "52508",
       "model_name": "Rolex Perpetual 1908 39mm 18k Yellow Gold",
       "family": "1908",
       "retail_msrp": 22900,
-      "current_fair_comp_avg": 24792,
-      "current_dealer_avg_ask": 28138,
+      "current_fair_comp_avg": 24800,
+      "current_dealer_avg_ask": 27528,
       "comp_range_usd": [
-        23496,
-        26995
+        23500,
+        27000
       ],
-      "dealer_markup_spread_usd": 3346,
-      "weekly_momentum_pct": -0.03,
-      "active_market_listings": 169,
-      "avg_days_to_clear": 44,
-      "target_cash_counter_offer": 23056
+      "dealer_markup_spread_usd": 2728,
+      "avg_days_to_clear_benchmark": 29,
+      "target_cash_counter_offer": 23064,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_cellini_moonphase_50535": {
       "reference": "50535",
       "model_name": "Rolex Cellini Moonphase 39mm Everose Gold",
       "family": "Cellini",
       "retail_msrp": 26750,
-      "current_fair_comp_avg": 24352,
-      "current_dealer_avg_ask": 27030,
+      "current_fair_comp_avg": 24200,
+      "current_dealer_avg_ask": 26862,
       "comp_range_usd": [
-        22069,
-        26583
+        22000,
+        26500
       ],
-      "dealer_markup_spread_usd": 2678,
-      "weekly_momentum_pct": 0.63,
-      "active_market_listings": 71,
-      "avg_days_to_clear": 29,
-      "target_cash_counter_offer": 22647
+      "dealer_markup_spread_usd": 2662,
+      "avg_days_to_clear_benchmark": 33,
+      "target_cash_counter_offer": 22506,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_vintage_sub_5513": {
       "reference": "5513",
       "model_name": "Rolex Submariner 5513 'Matte Dial Maxi'",
       "family": "Vintage Submariner",
       "retail_msrp": 450,
-      "current_fair_comp_avg": 14481,
-      "current_dealer_avg_ask": 16189,
+      "current_fair_comp_avg": 14500,
+      "current_dealer_avg_ask": 16095,
       "comp_range_usd": [
-        12491,
-        21985
+        12500,
+        22000
       ],
-      "dealer_markup_spread_usd": 1708,
-      "weekly_momentum_pct": -0.13,
-      "active_market_listings": 135,
-      "avg_days_to_clear": 38,
-      "target_cash_counter_offer": 13467
+      "dealer_markup_spread_usd": 1595,
+      "avg_days_to_clear_benchmark": 45,
+      "target_cash_counter_offer": 13485,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_vintage_red_sub_1680": {
       "reference": "1680",
       "model_name": "Rolex Submariner Date 1680 'Single Red Sub'",
       "family": "Vintage Submariner",
       "retail_msrp": 550,
-      "current_fair_comp_avg": 26205,
-      "current_dealer_avg_ask": 28511,
+      "current_fair_comp_avg": 26500,
+      "current_dealer_avg_ask": 29415,
       "comp_range_usd": [
-        21877,
-        37789
+        22000,
+        38000
       ],
-      "dealer_markup_spread_usd": 2306,
-      "weekly_momentum_pct": -1.11,
-      "active_market_listings": 43,
-      "avg_days_to_clear": 40,
-      "target_cash_counter_offer": 24370
+      "dealer_markup_spread_usd": 2915,
+      "avg_days_to_clear_benchmark": 45,
+      "target_cash_counter_offer": 24645,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_vintage_gmt_1675": {
       "reference": "1675",
       "model_name": "Rolex GMT-Master 1675 'Pepsi' Long E Dial",
       "family": "Vintage GMT-Master",
       "retail_msrp": 420,
-      "current_fair_comp_avg": 18401,
-      "current_dealer_avg_ask": 20682,
+      "current_fair_comp_avg": 18500,
+      "current_dealer_avg_ask": 20535,
       "comp_range_usd": [
-        14960,
-        28923
+        15000,
+        29000
       ],
-      "dealer_markup_spread_usd": 2281,
-      "weekly_momentum_pct": -0.53,
-      "active_market_listings": 60,
-      "avg_days_to_clear": 19,
-      "target_cash_counter_offer": 17112
+      "dealer_markup_spread_usd": 2035,
+      "avg_days_to_clear_benchmark": 45,
+      "target_cash_counter_offer": 17205,
+      "data_mode": "reference_benchmark_index"
     },
     "rolex_vintage_daytona_6263": {
       "reference": "6263",
       "model_name": "Rolex Daytona 6263 'Big Red / Paul Newman'",
       "family": "Vintage Daytona",
       "retail_msrp": 750,
-      "current_fair_comp_avg": 95997,
-      "current_dealer_avg_ask": 108764,
+      "current_fair_comp_avg": 95000,
+      "current_dealer_avg_ask": 105450,
       "comp_range_usd": [
-        75393,
-        221155
+        75000,
+        220000
       ],
-      "dealer_markup_spread_usd": 12767,
-      "weekly_momentum_pct": 1.05,
-      "active_market_listings": 37,
-      "avg_days_to_clear": 16,
-      "target_cash_counter_offer": 89277
+      "dealer_markup_spread_usd": 10450,
+      "avg_days_to_clear_benchmark": 45,
+      "target_cash_counter_offer": 88350,
+      "data_mode": "reference_benchmark_index"
     },
     "patek_nautilus_5711": {
       "reference": "5711/1A-010",
       "model_name": "Patek Philippe Nautilus 40mm Steel Blue Dial",
       "family": "Patek Philippe",
       "retail_msrp": 34890,
-      "current_fair_comp_avg": 107362,
-      "current_dealer_avg_ask": 120352,
+      "current_fair_comp_avg": 105000,
+      "current_dealer_avg_ask": 116550,
       "comp_range_usd": [
-        96068,
-        126406
+        95000,
+        125000
       ],
-      "dealer_markup_spread_usd": 12990,
-      "weekly_momentum_pct": 2.25,
-      "active_market_listings": 154,
-      "avg_days_to_clear": 41,
-      "target_cash_counter_offer": 99846
+      "dealer_markup_spread_usd": 11550,
+      "avg_days_to_clear_benchmark": 41,
+      "target_cash_counter_offer": 97650,
+      "data_mode": "reference_benchmark_index"
     },
     "ap_royaloak_15500st": {
       "reference": "15500ST.OO.1220ST.01",
       "model_name": "Audemars Piguet Royal Oak 41mm 'Bleu Nuit'",
       "family": "Audemars Piguet",
       "retail_msrp": 27800,
-      "current_fair_comp_avg": 41854,
-      "current_dealer_avg_ask": 45202,
+      "current_fair_comp_avg": 42500,
+      "current_dealer_avg_ask": 47175,
       "comp_range_usd": [
-        37711,
-        47635
+        38000,
+        48000
       ],
-      "dealer_markup_spread_usd": 3348,
-      "weekly_momentum_pct": -1.52,
-      "active_market_listings": 81,
-      "avg_days_to_clear": 16,
-      "target_cash_counter_offer": 38924
+      "dealer_markup_spread_usd": 4675,
+      "avg_days_to_clear_benchmark": 37,
+      "target_cash_counter_offer": 39525,
+      "data_mode": "reference_benchmark_index"
     },
     "omega_speedmaster_moonwatch": {
       "reference": "310.30.42.50.01.002",
       "model_name": "Omega Speedmaster Professional Moonwatch Sapphire",
       "family": "Omega",
       "retail_msrp": 8000,
-      "current_fair_comp_avg": 6372,
-      "current_dealer_avg_ask": 7098,
+      "current_fair_comp_avg": 6400,
+      "current_dealer_avg_ask": 7104,
       "comp_range_usd": [
-        5787,
-        7084
+        5800,
+        7100
       ],
-      "dealer_markup_spread_usd": 726,
-      "weekly_momentum_pct": -0.43,
-      "active_market_listings": 134,
-      "avg_days_to_clear": 36,
-      "target_cash_counter_offer": 5925
+      "dealer_markup_spread_usd": 704,
+      "avg_days_to_clear_benchmark": 34,
+      "target_cash_counter_offer": 5952,
+      "data_mode": "reference_benchmark_index"
     }
   }
 }

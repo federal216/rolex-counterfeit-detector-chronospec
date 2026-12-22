@@ -1,9 +1,10 @@
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EDGE_BIN = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+EDGE_BIN = os.environ.get("EDGE_BIN") or shutil.which("msedge") or shutil.which("chromium") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
@@ -1015,11 +1016,13 @@ def build_pdf(output_path: Path):
 if __name__ == "__main__":
     main_pdf = ROOT / "sample_chronospec_dossier.pdf"
     build_pdf(main_pdf)
+    workspace_root = ROOT.parent
     for dst in [
-        Path(r"C:\Users\İBO\.gemini\antigravity\scratch\hse-english-site\sample_chronospec_dossier.pdf"),
+        workspace_root / "hse-english-site" / "sample_chronospec_dossier.pdf",
         ROOT / "lib" / "pdfs" / "sample_chronospec_dossier.pdf",
-        Path(r"C:\Users\İBO\.copilot\repos\lambospec-ai\lib\pdfs\sample_chronospec_dossier.pdf"),
-        Path(r"C:\Users\İBO\.copilot\repos\cabinetscan\lib\pdfs\sample_chronospec_dossier.pdf"),
+        workspace_root / "lambospec-ai" / "lib" / "pdfs" / "sample_chronospec_dossier.pdf",
+        workspace_root / "cabinetscan" / "lib" / "pdfs" / "sample_chronospec_dossier.pdf",
     ]:
-        shutil.copy2(main_pdf, dst)
-        print(f"  -> Synced to {dst}")
+        if dst.parent.exists():
+            shutil.copy2(main_pdf, dst)
+            print(f"  -> Synced to {dst}")

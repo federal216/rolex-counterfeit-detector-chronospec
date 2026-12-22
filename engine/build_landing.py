@@ -1,6 +1,9 @@
 import json
+from pathlib import Path
 
-with open(r'C:\chronospec-ai\data\watch_specs.json', 'r', encoding='utf-8') as f:
+ROOT = Path(__file__).resolve().parent.parent
+
+with open(ROOT / 'data' / 'watch_specs.json', 'r', encoding='utf-8') as f:
     watch_data = json.load(f)
 
 json_embed = json.dumps(watch_data)
@@ -593,7 +596,8 @@ html_code = f"""<!DOCTYPE html>
 </html>
 """
 
-with open(r'C:\chronospec-ai\index.html', 'w', encoding='utf-8') as f:
+out_index = ROOT / 'index.html'
+with open(out_index, 'w', encoding='utf-8') as f:
     f.write(html_code)
 
-print("Created C:\\chronospec-ai\\index.html successfully!")
+print(f"Created {out_index} successfully!")

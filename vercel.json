@@ -20,7 +20,19 @@
       "use": "@vercel/static"
     },
     {
-      "src": "data/**",
+      "src": "*.jpg",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.mp4",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "watches/**/*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "data/*.json",
       "use": "@vercel/static"
     }
   ],
@@ -48,6 +60,10 @@
     {
       "src": "/api/webhooks/whop",
       "dest": "/api/webhooks/whop.js"
+    },
+    {
+      "src": "/api/waitlist",
+      "dest": "/api/waitlist.js"
     },
     {
       "src": "/(.*)",

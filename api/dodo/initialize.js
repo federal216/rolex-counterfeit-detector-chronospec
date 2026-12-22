@@ -1,15 +1,15 @@
 const https = require('https');
 const { isAllowedReturnUrl } = require('../../lib/handlers');
 
-const LIVE_API_KEY = process.env.DODO_PAYMENTS_LIVE_KEY || '';
-const LIVE_PRODUCT_ID = (process.env.DODO_LIVE_PRODUCT_ID || '').trim();
+const LIVE_API_KEY = (process.env.DODO_PAYMENTS_LIVE_KEY || '').trim();
+const LIVE_PRODUCT_ID = (process.env.DODO_LIVE_PRODUCT_ID || 'pdt_0Nt8pf7gAIjVRhPBRuTPL').trim();
 const KNOWN_WRONG_PRODUCT_IDS = new Set([
-  'pdt_0Nt8pf7gAIjVRhPBRuTPL',
+  'pdt_0Nt8pf2pUKLY9JcqXiaZo',
   'pdt_0NsdaQ7P6h6NjAauG3k4P'
 ]);
 
-const TEST_API_KEY = process.env.DODO_PAYMENTS_TEST_KEY || '';
-const TEST_PRODUCT_ID = process.env.DODO_TEST_PRODUCT_ID || 'pdt_0Nsi1qHuRLnD6c4NmHyfK';
+const TEST_API_KEY = (process.env.DODO_PAYMENTS_TEST_KEY || '').trim();
+const TEST_PRODUCT_ID = (process.env.DODO_TEST_PRODUCT_ID || 'pdt_0Nsi1qHuRLnD6c4NmHyfK').trim();
 
 function createCheckoutSession(host, apiKey, productId, email, buyerName, returnUrl) {
   return new Promise((resolve, reject) => {
@@ -57,7 +57,6 @@ function createCheckoutSession(host, apiKey, productId, email, buyerName, return
 }
 
 module.exports = async (req, res) => {
-  // CORS
   res.setHeader('Access-Control-Allow-Credentials', true);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
@@ -66,7 +65,7 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ status: 'failed', reason: 'Method Not Allowed' });
 
-  if (!LIVE_API_KEY || !LIVE_PRODUCT_ID || KNOWN_WRONG_PRODUCT_IDS.has(LIVE_PRODUCT_ID)) {
+  if ((!LIVE_API_KEY && !TEST_API_KEY) || !LIVE_PRODUCT_ID || KNOWN_WRONG_PRODUCT_IDS.has(LIVE_PRODUCT_ID)) {
     return res.status(503).json({
       status: 'failed',
       reason: 'ChronoSpec live Dodo product is not configured correctly.'
@@ -76,13 +75,12 @@ module.exports = async (req, res) => {
   try {
     const { email = 'collector@chronospec.ai', buyerName = 'Horological Collector', returnUrl: clientReturnUrl } = req.body || {};
 
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'chronospec.ai';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'hseenglish.app';
     const protocol = req.headers['x-forwarded-proto'] || 'https';
     const returnUrl = isAllowedReturnUrl(clientReturnUrl)
       ? clientReturnUrl
-      : (process.env.DODO_RETURN_URL || `${protocol}://${host}/?status=success&paid=true&dodo_paid=true`);
+      : (process.env.DODO_RETURN_URL || `${protocol}://${host}/chronospec.html?status=success&paid=true&dodo_paid=true`);
 
-    // 1. First attempt: Live Mode API
     let liveResult = null;
     if (LIVE_API_KEY) {
       try {
@@ -100,7 +98,6 @@ module.exports = async (req, res) => {
     }
 
     if (liveResult && liveResult.statusCode >= 200 && liveResult.statusCode < 300 && liveResult.data.checkout_url) {
-      console.log('✅ Live Dodo Payments Checkout session created for ChronoSpec');
       return res.json({
         status: 'success',
         mode: 'live',
@@ -116,10 +113,8 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 2. Fallback to verified Test Mode session
     let testResult = null;
     if (TEST_API_KEY) {
-      console.log('Live mode not active yet, falling back to verified Test Mode session...');
       testResult = await createCheckoutSession(
         'test.dodopayments.com',
         TEST_API_KEY,
@@ -139,12 +134,10 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Fallback if both failed
     return res.status(400).json({
       status: 'failed',
       reason: testResult?.data?.message || 'Failed to create Dodo checkout session'
     });
-
   } catch (err) {
     console.error('Server error on Dodo initialize:', err);
     res.status(500).json({ status: 'failed', reason: err.message });

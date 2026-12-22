@@ -7,6 +7,8 @@
   <meta name="description" content="Autonomous AI pre-purchase inspection, Franken-watch counterfeit detection, and dealer counter-offer negotiation engine for Rolex, Patek Philippe, Audemars Piguet, and Omega.">
   <!-- Canonical & Safari Web App Meta Tags -->
   <link rel="canonical" href="https://federal216.github.io/rolex-counterfeit-detector-chronospec/">
+  <link rel="icon" type="image/jpeg" href="whop_chronospec_cover.jpg">
+  <link rel="apple-touch-icon" href="whop_chronospec_cover.jpg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ChronoSpec AI">
@@ -26,12 +28,16 @@
   <meta property="og:url" content="https://federal216.github.io/rolex-counterfeit-detector-chronospec/">
   <meta property="og:title" content="ChronoSpec AI — Autonomous Luxury Watch Pre-Purchase & Counterfeit Forensics">
   <meta property="og:description" content="AI forensic inspection, Franken-watch replica clone movement detection, SEL gap verification, and dealer counter-offer negotiation engine for Rolex, Patek Philippe, Audemars Piguet, and Omega.">
+  <meta property="og:image" content="https://federal216.github.io/rolex-counterfeit-detector-chronospec/whop_chronospec_cover.jpg">
+  <meta property="og:image:alt" content="ChronoSpec AI Luxury Watch Forensic Pre-Purchase Dossier">
   <meta property="og:site_name" content="ChronoSpec AI">
 
   <!-- Twitter Card Tags -->
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://federal216.github.io/rolex-counterfeit-detector-chronospec/">
   <meta name="twitter:title" content="ChronoSpec AI — Autonomous Luxury Watch Counterfeit & Valuation Forensics">
   <meta name="twitter:description" content="Protect your investment against $15,000 replica traps. AI forensic inspection, Franken-watch detection & dealer counter-offer generation for Rolex, Patek, AP.">
+  <meta name="twitter:image" content="https://federal216.github.io/rolex-counterfeit-detector-chronospec/whop_chronospec_cover.jpg">
 
   <!-- Structured Data (JSON-LD) 1: Product Schema -->
   <script type="application/ld+json">
@@ -2171,13 +2177,14 @@
     }
 
     // MODAL HANDLERS
-    function openCheckoutModal() {
+    function openCheckoutModal(initialTab) {
       if (typeof calculateWatchAudit === 'function') calculateWatchAudit();
       renderChronoDocPreview();
       document.getElementById('checkoutModal').classList.remove('hidden');
       const emailEl = document.getElementById('chronoCustEmail');
       const saved = getChronoCustomerEmail();
       if (emailEl && saved && !emailEl.value) emailEl.value = saved;
+      switchModalTab(initialTab || 'dodo');
       clearChronoCheckoutError();
     }
     function closeCheckoutModal() {
@@ -2244,8 +2251,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, buyerName: 'ChronoSpec VIP', returnUrl })
         });
-        const data = await res.json();
-        if (data && data.checkoutUrl) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.checkoutUrl) {
           saveChronoPendingOrder({ paymentMethod: 'dodo', sessionId: data.sessionId });
           window.location.href = data.checkoutUrl;
           return;
@@ -3100,13 +3107,13 @@
       doc.save(pdfFilename);
     }
 
-    // Check payment parameters in URL and verify Dodo returns against backend
+    // Check payment parameters in URL and verify Dodo/Whop returns against backend
     (async function() {
       const p = new URLSearchParams(window.location.search);
       const paymentId = p.get('payment_id') || p.get('paymentId') || '';
       let pending = {};
       try { pending = JSON.parse(localStorage.getItem(CHRONO_PENDING_ORDER_KEY) || '{}'); } catch {}
-      const sessionId = p.get('session_id') || pending.sessionId || '';
+      const sessionId = p.get('session_id') || p.get('membership_id') || pending.sessionId || '';
       const isWhopReturn = p.get('whop_paid') === 'true';
       const isDodoReturn = Boolean(p.get('dodo_paid') === 'true' || p.get('status') === 'success' || paymentId);
 
@@ -3122,7 +3129,8 @@
               productKey: 'chronospec',
               paymentMethod: isWhopReturn ? 'whop' : 'dodo',
               paymentId,
-              sessionId
+              sessionId,
+              customerEmail: pending.email || getChronoCustomerEmail()
             })
           });
           const vData = await vRes.json().catch(() => ({}));
@@ -3349,6 +3357,9 @@
         }
       }
       calculateWatchAudit();
+      if (params.get('checkout') === '1' && !chronoPaymentVerified) {
+        setTimeout(() => openCheckoutModal('dodo'), 250);
+      }
     });
   </script>
 </body>
